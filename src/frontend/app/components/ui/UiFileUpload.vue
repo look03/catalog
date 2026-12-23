@@ -42,10 +42,15 @@
         :accept="props.accept"
         :multiple="props.multiple"
         variant="area"
-        layout="grid"
+        :layout="props.layout"
+        :position="props.layout === 'list' ? 'inside' : undefined"
         class="ui-file-upload"
         v-bind="$attrs"
-      />
+      >
+        <template #file-size="{ file }">
+          {{ formatSelectedFileSize(file.size) }}
+        </template>
+      </UFileUpload>
     </div>
     <div v-if="formatsHint || formatList.length" class="ui-file-upload__formats">
       <p v-if="formatsHint" class="ui-file-upload__hint">{{ formatsHint }}</p>
@@ -75,6 +80,8 @@ const props = withDefaults(
     /** Строка accept для input (по умолчанию: jpg, jpeg, webp, pdf, gif, png) */
     accept?: string;
     multiple?: boolean;
+    /** list показывает имя и размер выбранного файла */
+    layout?: 'list' | 'grid';
     /** Текст подсказки с форматами (если не задан — выводятся бейджи по accept) */
     formatsHint?: string;
     /** Существующие изображения для режима редактирования (отображаются в uploader) */
@@ -91,6 +98,7 @@ const props = withDefaults(
     error: undefined,
     accept: ACCEPT,
     multiple: true,
+    layout: 'grid',
     formatsHint: undefined,
     existingItems: () => [],
     removableExisting: true,
@@ -121,6 +129,20 @@ const formatList = computed(() => {
 const formatsHint = computed(() =>
   props.formatsHint !== undefined && props.formatsHint !== '' ? props.formatsHint : ''
 );
+
+const formatSelectedFileSize = (bytes?: number) => {
+  if (bytes == null) {
+    return '';
+  }
+  if (bytes < 1024) {
+    return `${bytes} Б`;
+  }
+  if (bytes < 1024 * 1024) {
+    const kilobytes = bytes / 1024;
+    return `${kilobytes < 10 ? kilobytes.toFixed(1) : Math.round(kilobytes)} КБ`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
+};
 </script>
 
 <style scoped lang="scss">

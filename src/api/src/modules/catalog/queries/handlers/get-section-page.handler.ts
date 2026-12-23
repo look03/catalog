@@ -37,7 +37,7 @@ export class GetSectionPageHandler implements IQueryHandler<GetSectionPageQuery>
       size: this.MAX_ELASTIC_SIZE,
       query: {
         prefix: {
-          'path.keyword': url,
+          path: url,
         },
       },
     });
@@ -139,7 +139,7 @@ export class GetSectionPageHandler implements IQueryHandler<GetSectionPageQuery>
     return {
       brands: {
         terms: {
-          field: 'brand.code.keyword',
+          field: 'brand.code',
           size: 100,
         },
         aggs: {

@@ -26,6 +26,7 @@ export const useAdminStore = defineStore('admin-store', {
     tableType: 'products',
     openActionsAside: false,
     loadingForm: false,
+    deleting: false,
     editIdItem: undefined,
     sectionForm: {
       sectionName: '',
@@ -161,6 +162,9 @@ export const useAdminStore = defineStore('admin-store', {
     },
     setLoadingForm(value: boolean) {
       this.loadingForm = value;
+    },
+    setDeleting(value: boolean) {
+      this.deleting = value;
     },
     resetFormLoading() {
       this.loadingForm = false;

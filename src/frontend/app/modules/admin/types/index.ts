@@ -106,6 +106,7 @@ export type AdminStore = {
   filters: AdminFilters;
   openActionsAside: boolean;
   loadingForm: boolean;
+  deleting: boolean;
   sectionForm: SectionForm;
   productForm: ProductForm;
   editIdItem: number | undefined;

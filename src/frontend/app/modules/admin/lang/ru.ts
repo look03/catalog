@@ -3,9 +3,11 @@ export default {
     productAdded: 'Товар добавлен',
     productUpdated: 'Товар обновлён',
     productDeleted: 'Товар удален',
+    productsDeleted: 'Товары удалены',
     sectionAdded: 'Раздел добавлен',
     sectionUpdated: 'Раздел обновлён',
     sectionDeleted: 'Раздел удалён',
+    sectionsDeleted: 'Разделы удалены',
     contentImported: 'Контент загружен'
   },
   auth: {
@@ -15,7 +17,9 @@ export default {
   },
   delete: {
     product: 'Удалить товар',
-    section: 'Удалить раздел'
+    section: 'Удалить раздел',
+    products: 'Удалить выбранные товары',
+    sections: 'Удалить выбранные разделы'
   },
   modal: {
     cancel: 'Отменить',
@@ -27,6 +31,8 @@ export default {
     cancel: 'Отменить',
     fileRequired: 'Выберите CSV файл',
     uploading: 'Загрузка файла',
+    importing: 'Импорт товаров',
+    reindexing: 'Переиндексация',
     processing: 'Импорт и переиндексация',
     progress: '{percent}%'
   },
@@ -34,7 +40,12 @@ export default {
     tooltipMenu: 'Открыть меню действий',
     tooltipSectionProducts: 'Показать товары этого раздела',
     tooltipEdit: 'Редактировать',
-    tooltipDelete: 'Удалить'
+    tooltipDelete: 'Удалить',
+    selectRow: 'Выбрать запись',
+    selectAll: 'Выбрать все записи на странице',
+    selectedCount: 'Выбрано записей: {count}',
+    bulkDelete: 'Удалить',
+    deleting: 'Удаление записей'
   },
   panel: {
     title: 'Административная панель',

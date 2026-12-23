@@ -14,6 +14,7 @@ import {
   UseGuards,
   UseInterceptors,
   BadRequestException,
+  NotFoundException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
@@ -34,12 +35,18 @@ import { ImportCsvCommand } from './commands/impl/import-csv.command';
 import type { CsvImportResult } from './interfaces/csv-import.interface';
 import { ReindexProgressService } from '../catalog/services/reindex-progress.service';
 import type { ReindexProgress } from '../catalog/services/reindex-progress.service';
+import { ImportProgressService } from './services/import-progress.service';
+import type { ImportProgress } from './services/import-progress.service';
 import { GetProductsQuery } from './queries/impl/get-products.query';
 import { GetSectionsQuery } from './queries/impl/get-sections.query';
 import { GetBrandsQuery } from './queries/impl/get-brands.query';
 import { GetModalSectionQuery } from './queries/impl/get-modal-sections.query';
 import { GetSectionsForSelectQuery } from './queries/impl/get-sections-for-select.query';
 import { BasePaginationFilterDto } from './dto/base-pagination-filter.query.dto';
+import { BulkDeleteDto } from './dto/bulk-delete.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { In, Repository } from 'typeorm';
+import { Section } from './entities/section.entity';
 import { Products } from './interfaces/product.interfaces';
 import { Sections, SectionOption } from './interfaces/section.interfaces';
 import { JwtGuard } from '../auth/infrastructure/jwt.guard';
@@ -63,6 +70,9 @@ export class AdminController {
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
     private readonly reindexProgressService: ReindexProgressService,
+    private readonly importProgressService: ImportProgressService,
+    @InjectRepository(Section)
+    private readonly sectionRepo: Repository<Section>,
   ) {}
 
   /**
@@ -117,6 +127,37 @@ export class AdminController {
     @Query() query: BasePaginationFilterDto,
   ): Promise<Sections> {
     await this.commandBus.execute(new DeleteSectionCommand(id));
+
+    const { page, limit, sort, order, filters } = query;
+    return this.queryBus.execute(new GetSectionsQuery(page, limit, sort, order, filters));
+  }
+
+  /**
+   * Удаляет несколько секций и возвращает актуальный список.
+   * Сначала удаляются более глубокие разделы, чтобы родитель не снимал уже выбранных потомков раньше времени.
+   */
+  @Post('sections/bulk-delete')
+  @ApiOperation({ summary: 'Массово удалить секции' })
+  async bulkDeleteSections(
+    @Body() dto: BulkDeleteDto,
+    @Query() query: BasePaginationFilterDto,
+  ): Promise<Sections> {
+    const sections = await this.sectionRepo.find({
+      where: { id: In(dto.ids) },
+    });
+    const orderedIds = [...sections]
+      .sort((left, right) => (right.path?.length ?? 0) - (left.path?.length ?? 0))
+      .map((section) => section.id);
+
+    for (const id of orderedIds) {
+      try {
+        await this.commandBus.execute(new DeleteSectionCommand(id));
+      } catch (error) {
+        if (!(error instanceof NotFoundException)) {
+          throw error;
+        }
+      }
+    }
 
     const { page, limit, sort, order, filters } = query;
     return this.queryBus.execute(new GetSectionsQuery(page, limit, sort, order, filters));
@@ -238,6 +279,29 @@ export class AdminController {
   }
 
   /**
+   * Удаляет несколько товаров и возвращает актуальный список.
+   */
+  @Post('products/bulk-delete')
+  @ApiOperation({ summary: 'Массово удалить товары' })
+  async bulkDeleteProducts(
+    @Body() dto: BulkDeleteDto,
+    @Query() query: BasePaginationFilterDto,
+  ): Promise<Products> {
+    for (const id of dto.ids) {
+      try {
+        await this.commandBus.execute(new DeleteProductCommand(id));
+      } catch (error) {
+        if (!(error instanceof NotFoundException)) {
+          throw error;
+        }
+      }
+    }
+
+    const { page, limit, sort, order, filters } = query;
+    return this.queryBus.execute(new GetProductsQuery(page, limit, sort, order, filters));
+  }
+
+  /**
    * Получить товар по id для редактирования (включая изображения).
    * @param id — id товара
    */
@@ -308,6 +372,16 @@ export class AdminController {
     }
 
     return this.commandBus.execute(new ImportCsvCommand(file.buffer));
+  }
+
+  /**
+   * Возвращает текущий процент импорта CSV.
+   * @returns процент, статус и этап задачи
+   */
+  @Get('import-csv/progress')
+  @ApiOperation({ summary: 'Прогресс импорта CSV' })
+  getImportProgress(): ImportProgress {
+    return this.importProgressService.getProgress();
   }
 
   /**

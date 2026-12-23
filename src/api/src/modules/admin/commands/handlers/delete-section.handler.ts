@@ -10,8 +10,7 @@ import { Product } from '../../entities/product.entity';
 import { ProductSection } from '../../entities/product-section.entity';
 import { ProductImage } from '../../entities/product-images.entity';
 import { DataSource, EntityManager, In } from 'typeorm';
-import { FileStorageService } from '../../../common/services/file-storage.service';
-import path from 'path';
+import { ProductService } from '../../services/product.service';
 
 type IdRow = { id: string | number };
 
@@ -27,7 +26,7 @@ export class DeleteSectionHandler implements ICommandHandler<DeleteSectionComman
     private readonly dataSource: DataSource,
     private readonly sectionService: SectionService,
     private readonly commandBus: CommandBus,
-    private readonly fileStorage: FileStorageService,
+    private readonly productService: ProductService,
   ) {}
 
   /**
@@ -41,7 +40,7 @@ export class DeleteSectionHandler implements ICommandHandler<DeleteSectionComman
       );
 
       await this.removeElasticDocuments(result.sectionIdsDeleted, result.productIdsRemoved);
-      await this.clearImagesDirectories(result.productImages);
+      await this.clearImagesDirectories(result.productIdsRemoved, result.productImages);
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
@@ -171,15 +170,22 @@ export class DeleteSectionHandler implements ICommandHandler<DeleteSectionComman
     }
   }
 
-  private async clearImagesDirectories(images: ProductImage[]): Promise<void> {
-    const dirs = new Map<number, string>();
-    for (const img of images) {
-      if (!dirs.has(img.productId)) {
-        dirs.set(img.productId, path.dirname(img.path));
-      }
+  private async clearImagesDirectories(
+    productIds: number[],
+    images: ProductImage[],
+  ): Promise<void> {
+    const pathsByProductId = new Map<number, string[]>();
+    for (const productId of productIds) {
+      pathsByProductId.set(productId, []);
     }
-    for (const dir of dirs.values()) {
-      await this.fileStorage.clearDirectory(dir);
+    for (const img of images) {
+      const paths = pathsByProductId.get(img.productId) ?? [];
+      paths.push(img.path);
+      pathsByProductId.set(img.productId, paths);
+    }
+
+    for (const [productId, imagePaths] of pathsByProductId) {
+      await this.productService.clearProductImages(productId, imagePaths);
     }
   }
 }

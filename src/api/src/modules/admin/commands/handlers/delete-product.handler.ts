@@ -7,8 +7,7 @@ import { NotFoundException, InternalServerErrorException } from '@nestjs/common'
 import { DeleteDocumentCommand } from '../../../catalog/commands/impl/delete-document.command';
 import { elasticDocumentId } from '../../../catalog/services/elastic.service';
 import { ProductImage } from '../../entities/product-images.entity';
-import path from 'path';
-import { FileStorageService } from '../../../common/services/file-storage.service';
+import { ProductService } from '../../services/product.service';
 import { getDetailsErrorUtil } from '../../../../common/utils/error.utils';
 
 @CommandHandler(DeleteProductCommand)
@@ -21,7 +20,7 @@ export class DeleteProductHandler implements ICommandHandler<DeleteProductComman
     private readonly repoImages: Repository<ProductImage>,
 
     private readonly commandBus: CommandBus,
-    private readonly fileStorage: FileStorageService,
+    private readonly productService: ProductService,
   ) {}
 
   /**
@@ -31,30 +30,28 @@ export class DeleteProductHandler implements ICommandHandler<DeleteProductComman
   async execute(command: DeleteProductCommand) {
     try {
       const product = await this.repo.findOneBy({ id: command.id });
-      if (!product) {
-        throw new NotFoundException(`Product with id ${command.id} not found`);
-      }
-
       const productImages = await this.repoImages.find({
         where: { productId: command.id },
       });
+      const imagePaths = productImages.map((image) => image.path);
 
-      let imagesDir: string | null = null;
-      if (productImages?.length) {
-        imagesDir = path.dirname(productImages[0].path);
+      if (!product) {
+        await this.productService.clearProductImages(command.id, imagePaths);
+        throw new NotFoundException(`Product with id ${command.id} not found`);
       }
 
       await this.repo.remove(product);
       await this.commandBus.execute(
         new DeleteDocumentCommand(elasticDocumentId('element', command.id)),
       );
-      if (imagesDir) {
-        await this.fileStorage.clearDirectory(imagesDir);
-      }
+      await this.productService.clearProductImages(command.id, imagePaths);
     } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
       throw new InternalServerErrorException({
         success: false,
-        message: 'Failed to delete section',
+        message: 'Failed to delete product',
         details: getDetailsErrorUtil(error),
       });
     }

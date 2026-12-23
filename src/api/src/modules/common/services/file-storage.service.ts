@@ -27,26 +27,13 @@ export class FileStorageService {
   }
 
   /**
-   * Рекурсивно удаляет содержимое директории и саму директорию (если пуста).
+   * Удаляет директорию товара вместе с файлами и пустые родительские каталоги.
+   * Если директории уже нет, завершается без ошибки.
    * @param dirPath — путь к директории
    */
   async clearDirectory(dirPath: string): Promise<void> {
-    const files = await fs.readdir(dirPath);
-
-    await Promise.all(
-      files.map(async (file) => {
-        const filePath = path.join(dirPath, file);
-        const stat = await fs.stat(filePath);
-
-        if (stat.isFile()) {
-          await fs.unlink(filePath);
-        } else if (stat.isDirectory()) {
-          await fs.rm(filePath, { recursive: true, force: true });
-        }
-      }),
-    );
-
-    await this.clearDirWithFiles(path.dirname(dirPath));
+    await fs.rm(dirPath, { recursive: true, force: true });
+    await this.removeEmptyDirsUpToImages(path.dirname(dirPath));
   }
 
   /**

@@ -119,15 +119,86 @@ export async function deleteSection(
   }
 }
 
+const DELETE_OVERLAY_MIN_MS = 400;
+
+async function withDeletingOverlay(
+  adminStore: ReturnType<typeof useAdminStore>,
+  run: () => Promise<void>
+): Promise<void> {
+  const startedAt = Date.now();
+  adminStore.setDeleting(true);
+  try {
+    await run();
+  } finally {
+    const remaining = DELETE_OVERLAY_MIN_MS - (Date.now() - startedAt);
+    if (remaining > 0) {
+      await new Promise((resolve) => setTimeout(resolve, remaining));
+    }
+    adminStore.setDeleting(false);
+  }
+}
+
 export async function deleteRow(id: number): Promise<void> {
   const adminStore = useAdminStore();
   const { tableType } = storeToRefs(adminStore);
 
-  if (tableType.value === 'products') {
-    await deleteProduct(id, adminStore);
-  } else {
-    await deleteSection(id, adminStore);
-  }
+  await withDeletingOverlay(adminStore, async () => {
+    if (tableType.value === 'products') {
+      await deleteProduct(id, adminStore);
+    } else {
+      await deleteSection(id, adminStore);
+    }
+  });
+}
+
+export async function deleteRows(ids: number[]): Promise<void> {
+  const adminStore = useAdminStore();
+  const appStore = useAppStore();
+  const { tableType } = storeToRefs(adminStore);
+  const listParams = {
+    page: adminStore.page,
+    limit: adminStore.limit,
+    order: adminStore.order,
+    sort: adminStore.sort,
+    filters: JSON.stringify(adminStore.filters)
+  };
+
+  await withDeletingOverlay(adminStore, async () => {
+    try {
+      if (tableType.value === 'products') {
+        const response = await useApi.post<ProductsResponse>(
+          '/admin/products/bulk-delete',
+          { ids },
+          listParams,
+          {},
+          { auth: true }
+        );
+        adminStore.setProductsData(response);
+        if (!(response.items?.length ?? 0) && adminStore.page > 1) {
+          adminStore.setPage(adminStore.page - 1);
+          await getListProducts(adminStore);
+        }
+        appStore.setToastSuccess('toast.productsDeleted');
+        return;
+      }
+
+      const response = await useApi.post<SectionsResponse>(
+        '/admin/sections/bulk-delete',
+        { ids },
+        listParams,
+        {},
+        { auth: true }
+      );
+      adminStore.setSectionsData(response);
+      if (!(response.items?.length ?? 0) && adminStore.page > 1) {
+        adminStore.setPage(adminStore.page - 1);
+        await getListSections(adminStore);
+      }
+      appStore.setToastSuccess('toast.sectionsDeleted');
+    } catch (error) {
+      logError('ADMIN_BULK_DELETE', 'POST', error);
+    }
+  });
 }
 
 export type ReindexProgress = {
@@ -141,6 +212,16 @@ export async function reIndexElastic(): Promise<void> {
 
 export async function getReindexProgress(): Promise<ReindexProgress> {
   return useApi.get<ReindexProgress>('/admin/re-index/progress', {}, {}, { auth: true });
+}
+
+export type ImportProgress = {
+  percent: number;
+  status: 'idle' | 'running' | 'done' | 'error';
+  stage: 'idle' | 'importing' | 'reindexing';
+};
+
+export async function getImportProgress(): Promise<ImportProgress> {
+  return useApi.get<ImportProgress>('/admin/import-csv/progress', {}, {}, { auth: true });
 }
 
 export type CsvImportResult = {
@@ -171,6 +252,10 @@ export function importCsvFile(
         return;
       }
       onProgress(Math.round((event.loaded / event.total) * 100));
+    };
+
+    xhr.upload.onload = () => {
+      onProgress(100);
     };
 
     xhr.onload = () => {

@@ -42,6 +42,25 @@ export class ProductService {
   }
 
   /**
+   * Удаляет каталог изображений товара: хеш-путь по id и директории из сохранённых путей.
+   * Если файлов уже нет, завершается без ошибки.
+   * @param productId — id товара
+   * @param imagePaths — пути изображений из БД (опционально)
+   */
+  async clearProductImages(productId: number, imagePaths: string[] = []): Promise<void> {
+    const dirs = new Set<string>([this.getRelativeTargetDir(productId)]);
+    for (const imagePath of imagePaths) {
+      if (imagePath) {
+        dirs.add(path.dirname(imagePath.replace(/\\/g, '/')));
+      }
+    }
+
+    for (const dir of dirs) {
+      await this.fileStorageService.clearDirectory(dir);
+    }
+  }
+
+  /**
    * Обновляет изображения продукта: удаляет старые, сохраняет новые из files в БД и возвращает пути для копирования.
    * @param product — сущность продукта
    * @param manager — менеджер транзакции

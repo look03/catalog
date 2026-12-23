@@ -8,6 +8,7 @@
     :variant="props.variant"
     :title="props.title"
     :disabled="props.disabled"
+    :loading="props.loading"
     @click="$emit('click', $event)"
   />
 </template>
@@ -31,6 +32,7 @@ const props = withDefaults(
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
     variant?: 'link' | 'solid' | 'outline' | 'soft' | 'subtle' | 'ghost';
     disabled?: boolean;
+    loading?: boolean;
   }>(),
   {
     name: undefined,
@@ -39,7 +41,8 @@ const props = withDefaults(
     size: undefined,
     color: 'primary',
     variant: undefined,
-    disabled: false
+    disabled: false,
+    loading: false
   }
 );
 </script>
@@ -49,6 +52,9 @@ const props = withDefaults(
   cursor: pointer;
   &:hover {
     cursor: pointer;
+  }
+  &:disabled {
+    cursor: not-allowed;
   }
 }
 </style>

@@ -18,6 +18,7 @@
             v-model="selectedFile"
             accept=".csv,text/csv"
             :multiple="false"
+            layout="list"
             formats-hint="CSV"
             :error="fileError"
           />
@@ -25,7 +26,13 @@
             <p class="admin-import-csv-modal__progress-label">
               {{ progressLabel }}
             </p>
-            <UProgress :model-value="progressValue" :max="100" size="md" />
+            <UProgress
+              :model-value="progressValue"
+              :max="100"
+              color="primary"
+              size="md"
+              status
+            />
           </div>
           <div class="admin-import-csv-modal__actions">
             <UiButton
@@ -50,7 +57,8 @@
 
 <script setup lang="ts">
 import UiClose from '~/components/ui/UiClose.vue';
-import { getReindexProgress, importCsvFile } from '../api';
+import { getImportProgress, importCsvFile } from '../api';
+import type { ImportProgress } from '../api';
 
 const props = defineProps<{
   open: boolean;
@@ -68,22 +76,28 @@ const fileError = ref<string>();
 const uploading = ref(false);
 const processing = ref(false);
 const uploadPercent = ref(0);
-const reindexPercent = ref(0);
+const importPercent = ref(0);
+const importStage = ref<ImportProgress['stage']>('idle');
 
 let abortController: AbortController | null = null;
 let progressTimer: ReturnType<typeof setInterval> | null = null;
+let sawImportRunning = false;
 
 const busy = computed(() => uploading.value || processing.value);
 
 const progressValue = computed(() =>
-  processing.value ? reindexPercent.value : uploadPercent.value
+  processing.value ? importPercent.value : uploadPercent.value
 );
 
 const progressLabel = computed(() => {
   const percent = progressValue.value;
-  return processing.value
-    ? `${t('importCsv.processing')} ${t('importCsv.progress', { percent })}`
-    : `${t('importCsv.uploading')} ${t('importCsv.progress', { percent })}`;
+  if (processing.value && importStage.value === 'reindexing') {
+    return `${t('importCsv.reindexing')} ${t('importCsv.progress', { percent })}`;
+  }
+  if (processing.value) {
+    return `${t('importCsv.importing')} ${t('importCsv.progress', { percent })}`;
+  }
+  return `${t('importCsv.uploading')} ${t('importCsv.progress', { percent })}`;
 });
 
 const currentFile = computed(() => {
@@ -106,8 +120,10 @@ const resetState = () => {
   uploading.value = false;
   processing.value = false;
   uploadPercent.value = 0;
-  reindexPercent.value = 0;
+  importPercent.value = 0;
+  importStage.value = 'idle';
   abortController = null;
+  sawImportRunning = false;
   stopProgressPolling();
 };
 
@@ -120,15 +136,32 @@ const onCancel = () => {
   emits('close');
 };
 
-const pollReindexProgress = async () => {
+const pollImportProgress = async () => {
   try {
-    const progress = await getReindexProgress();
+    const progress = await getImportProgress();
     if (progress.status === 'running') {
-      reindexPercent.value = progress.percent;
+      sawImportRunning = true;
+      importPercent.value = Math.max(importPercent.value, progress.percent);
+      importStage.value = progress.stage === 'idle' ? importStage.value : progress.stage;
+      uploading.value = false;
+      processing.value = true;
+      return;
+    }
+
+    if (progress.status === 'done' && sawImportRunning) {
+      importPercent.value = 100;
     }
   } catch (error) {
     logError('ADMIN_IMPORT_CSV_PROGRESS', 'GET', error);
   }
+};
+
+const startProgressPolling = () => {
+  stopProgressPolling();
+  progressTimer = setInterval(() => {
+    void pollImportProgress();
+  }, 300);
+  void pollImportProgress();
 };
 
 const onUpload = async () => {
@@ -142,8 +175,11 @@ const onUpload = async () => {
   uploading.value = true;
   processing.value = false;
   uploadPercent.value = 0;
-  reindexPercent.value = 0;
+  importPercent.value = 0;
+  importStage.value = 'importing';
   abortController = new AbortController();
+  sawImportRunning = false;
+  startProgressPolling();
 
   try {
     await importCsvFile(
@@ -153,15 +189,12 @@ const onUpload = async () => {
         if (percent >= 100 && !processing.value) {
           uploading.value = false;
           processing.value = true;
-          progressTimer = setInterval(() => {
-            void pollReindexProgress();
-          }, 300);
         }
       },
       abortController.signal
     );
 
-    reindexPercent.value = 100;
+    importPercent.value = 100;
     appStore.setToastSuccess('toast.contentImported');
     emits('imported');
     resetState();
@@ -230,6 +263,24 @@ onBeforeUnmount(() => {
   margin: 0 0 0.5rem;
   font-size: 0.875rem;
   color: var(--ui-text, #334155);
+}
+
+.admin-import-csv-modal__progress :deep([data-slot='root']) {
+  width: 100%;
+}
+
+.admin-import-csv-modal__progress :deep([data-slot='base']) {
+  width: 100%;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ui-color-gray-200, #e2e8f0);
+}
+
+.admin-import-csv-modal__progress :deep([data-slot='indicator']) {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ui-color-primary, #22c55e);
 }
 
 .admin-import-csv-modal__actions {

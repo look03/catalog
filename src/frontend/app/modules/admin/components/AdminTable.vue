@@ -9,6 +9,22 @@
     @action:change-page="emits('action:change-page', $event)"
     @action:change-limit="emits('action:change-limit', $event)"
   >
+    <template #select-header>
+      <UCheckbox
+        :model-value="selectAllState"
+        :aria-label="t('tableActions.selectAll')"
+        @update:model-value="onToggleSelectAll"
+      />
+    </template>
+    <template #select-cell="{ row }">
+      <UCheckbox
+        :model-value="isSelected((row.original as CatalogProduct | CatalogSection).id)"
+        :aria-label="t('tableActions.selectRow')"
+        @update:model-value="
+          onToggleRow((row.original as CatalogProduct | CatalogSection).id, $event)
+        "
+      />
+    </template>
     <template #icons-cell="{ row }">
       <div class="admin-table__actions">
         <UiPopover mode="click" :content="{ align: 'end', side: 'bottom', sideOffset: 4 }">
@@ -125,6 +141,8 @@ const emits = defineEmits<{
   ): void;
   (e: 'action:change-sort', payload: Sort): void;
   (e: 'action:delete', row: CatalogProduct | CatalogSection): void;
+  (e: 'action:toggle-row', id: number, selected: boolean): void;
+  (e: 'action:toggle-all', selected: boolean): void;
 }>();
 
 const props = withDefaults(
@@ -138,6 +156,7 @@ const props = withDefaults(
     order?: OrderType;
     /** Режим таблицы: для разделов показывается кнопка перехода к товарам раздела */
     tableType?: TableType;
+    selectedIds?: number[];
   }>(),
   {
     tableData: undefined,
@@ -147,13 +166,40 @@ const props = withDefaults(
     page: 1,
     sort: 'id',
     order: 'asc',
-    tableType: 'products'
+    tableType: 'products',
+    selectedIds: () => []
   }
 );
 
 const { t } = useI18n();
 
 const sortedColumn = ref('');
+
+const pageIds = computed(() => (props.tableData ?? []).map((row) => row.id));
+
+const selectedOnPageCount = computed(
+  () => pageIds.value.filter((id) => props.selectedIds.includes(id)).length
+);
+
+const selectAllState = computed<boolean | 'indeterminate'>(() => {
+  if (!pageIds.value.length || selectedOnPageCount.value === 0) {
+    return false;
+  }
+  if (selectedOnPageCount.value === pageIds.value.length) {
+    return true;
+  }
+  return 'indeterminate';
+});
+
+const isSelected = (id: number) => props.selectedIds.includes(id);
+
+const onToggleRow = (id: number, value: boolean | 'indeterminate') => {
+  emits('action:toggle-row', id, value === true);
+};
+
+const onToggleSelectAll = (value: boolean | 'indeterminate') => {
+  emits('action:toggle-all', value === true);
+};
 
 const columns = computed<TableColumn<object, unknown>[]>(() => {
   const headers = Object.entries(props.tableHeaders || {}).map(([key, header]) => {
@@ -223,10 +269,16 @@ const columns = computed<TableColumn<object, unknown>[]>(() => {
     };
   });
 
-  headers.unshift({
-    accessorKey: 'icons',
-    header: ''
-  });
+  headers.unshift(
+    {
+      accessorKey: 'select',
+      header: ''
+    },
+    {
+      accessorKey: 'icons',
+      header: ''
+    }
+  );
 
   return headers;
 });

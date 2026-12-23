@@ -30,6 +30,21 @@ export class ReIndexHandler implements ICommandHandler<ReIndexCommand> {
           type: {
             type: 'keyword',
           },
+          id: {
+            type: 'keyword',
+          },
+          active: {
+            type: 'boolean',
+          },
+          title: {
+            type: 'text',
+            fields: {
+              keyword: {
+                type: 'keyword',
+                ignore_above: 256,
+              },
+            },
+          },
           name: {
             type: 'text',
             fields: {
@@ -48,11 +63,33 @@ export class ReIndexHandler implements ICommandHandler<ReIndexCommand> {
           brand_code: {
             type: 'keyword',
           },
+          brand: {
+            properties: {
+              name: {
+                type: 'keyword',
+              },
+              code: {
+                type: 'keyword',
+              },
+            },
+          },
           parent_section_id: {
+            type: 'keyword',
+          },
+          path: {
             type: 'keyword',
           },
           paths: {
             type: 'keyword',
+          },
+          section_ids: {
+            type: 'keyword',
+          },
+          created_at: {
+            type: 'date',
+          },
+          updated_at: {
+            type: 'date',
           },
         },
       },

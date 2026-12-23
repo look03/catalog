@@ -92,7 +92,7 @@ export class ElasticService implements OnModuleInit {
 
       await this.client.indices.create({
         index,
-        body: mapping,
+        ...(mapping as { mappings?: object; settings?: object }),
       });
     } catch (error) {
       throw new InternalServerErrorException({
@@ -259,11 +259,8 @@ export class ElasticService implements OnModuleInit {
       add: { index: newIndex, alias },
     });
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-    await (this.client.indices.updateAliases as any)({
-      body: {
-        actions,
-      },
+    await this.client.indices.updateAliases({
+      actions,
     });
 
     if (currentIndexes.length > 0) {

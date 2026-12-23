@@ -16,6 +16,7 @@ import { CreateSectionCommand } from '../commands/impl/create-section.command';
 import { UpdateSectionCommand } from '../commands/impl/update-section.command';
 import { CreateProductCommand } from '../commands/impl/create-product.command';
 import { UpdateProductCommand } from '../commands/impl/update-product.command';
+import { ImportProgressService } from './import-progress.service';
 import type { CsvImportResult } from '../interfaces/csv-import.interface';
 
 type CsvRow = Record<string, string>;
@@ -32,6 +33,7 @@ export class CsvImportService {
     private readonly productRepo: Repository<Product>,
     @InjectRepository(ProductImage)
     private readonly productImageRepo: Repository<ProductImage>,
+    private readonly importProgressService: ImportProgressService,
   ) {}
 
   /**
@@ -51,8 +53,18 @@ export class CsvImportService {
       throw new BadRequestException('CSV row type must be section or product');
     }
 
-    await this.importSections(sectionRows);
-    await this.importProducts(productRows);
+    const totalSteps = sectionRows.length + productRows.length;
+    let completedSteps = 0;
+    this.reportImportProgress(completedSteps, totalSteps);
+
+    await this.importSections(sectionRows, () => {
+      completedSteps += 1;
+      this.reportImportProgress(completedSteps, totalSteps);
+    });
+    await this.importProducts(productRows, () => {
+      completedSteps += 1;
+      this.reportImportProgress(completedSteps, totalSteps);
+    });
 
     return {
       sections: sectionRows.length,
@@ -60,7 +72,21 @@ export class CsvImportService {
     };
   }
 
-  private async importSections(rows: CsvRow[]): Promise<void> {
+  /**
+   * Переводит долю обработанных строк CSV в процент импорта до этапа переиндексации.
+   * @param completedSteps — сколько разделов и товаров уже обработано
+   * @param totalSteps — общее число разделов и товаров
+   */
+  private reportImportProgress(completedSteps: number, totalSteps: number): void {
+    if (totalSteps <= 0) {
+      this.importProgressService.setPercent(85);
+      return;
+    }
+
+    this.importProgressService.setPercent(Math.round((completedSteps / totalSteps) * 85));
+  }
+
+  private async importSections(rows: CsvRow[], onRowImported: () => void): Promise<void> {
     const pending = [...rows];
     const sectionIdsByCode = new Map<string, number>();
     const existing = await this.sectionRepo.find();
@@ -104,6 +130,7 @@ export class CsvImportService {
           ),
         );
         sectionIdsByCode.set(row.code, existingSection.id);
+        onRowImported();
         continue;
       }
 
@@ -111,10 +138,11 @@ export class CsvImportService {
         new CreateSectionCommand(row.title, parentId, row.code, active),
       );
       sectionIdsByCode.set(row.code, created.section_id);
+      onRowImported();
     }
   }
 
-  private async importProducts(rows: CsvRow[]): Promise<void> {
+  private async importProducts(rows: CsvRow[], onRowImported: () => void): Promise<void> {
     for (const row of rows) {
       this.assertRequired(row, [
         'code',
@@ -194,6 +222,7 @@ export class CsvImportService {
       }
 
       await this.waitForProductImages(productId, imageCount);
+      onRowImported();
     }
   }
 
