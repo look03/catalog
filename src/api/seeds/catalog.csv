@@ -1,0 +1,161 @@
+type,code,title,parent_code,active,price,color,preview_text,brand_code,brand_name,section_codes,image_set,image_count
+section,zhenschiny,Женщины,,true,,,,,,,,
+section,muzhchiny,Мужчины,,true,,,,,,,,
+section,aksessuary,Аксессуары,,true,,,,,,,,
+section,zhenskaya-odezhda,Женская одежда,zhenschiny,true,,,,,,,,
+section,zhenskaya-obuv,Женская обувь,zhenschiny,true,,,,,,,,
+section,muzhskaya-odezhda,Мужская одежда,muzhchiny,true,,,,,,,,
+section,muzhskaya-obuv,Мужская обувь,muzhchiny,true,,,,,,,,
+section,platya,Платья,zhenskaya-odezhda,true,,,,,,,,
+section,krossovki-zhenskie,Кроссовки женские,zhenskaya-obuv,true,,,,,,,,
+section,krossovki-muzhskie,Кроссовки мужские,muzhskaya-obuv,true,,,,,,,,
+product,product-001,Платье 001,,true,2127,#111111,Тестовый товар 001 для раздела platya,nike,Nike,platya,set-1,3
+product,product-002,Кроссовки женские 002,,true,2264,#F5F5F5,Тестовый товар 002 для раздела krossovki-zhenskie,adidas,Adidas,krossovki-zhenskie,set-2,4
+product,product-003,Кроссовки мужские 003,,true,2401,#C0392B,Тестовый товар 003 для раздела krossovki-muzhskie,puma,Puma,krossovki-muzhskie,set-3,5
+product,product-004,Женская одежда 004,,true,2538,#1F4E79,Тестовый товар 004 для раздела zhenskaya-odezhda,reebok,Reebok,zhenskaya-odezhda,set-4,3
+product,product-005,Женская обувь 005,,true,2675,#2E8B57,Тестовый товар 005 для раздела zhenskaya-obuv,new-balance,New Balance,zhenskaya-obuv,set-5,4
+product,product-006,Мужская одежда 006,,true,2812,#D4A017,Тестовый товар 006 для раздела muzhskaya-odezhda,nike,Nike,muzhskaya-odezhda,set-6,5
+product,product-007,Мужская обувь 007,,true,2949,#6C3483,Тестовый товар 007 для раздела muzhskaya-obuv,adidas,Adidas,muzhskaya-obuv,set-7,3
+product,product-008,Аксессуар 008,,true,3086,#111111,Тестовый товар 008 для раздела aksessuary,puma,Puma,aksessuary,set-8,4
+product,product-009,Платье 009,,true,3223,#F5F5F5,Тестовый товар 009 для раздела platya,reebok,Reebok,platya,set-1,5
+product,product-010,Кроссовки женские 010,,true,3360,#C0392B,Тестовый товар 010 для раздела krossovki-zhenskie,new-balance,New Balance,krossovki-zhenskie,set-2,3
+product,product-011,Кроссовки мужские 011,,true,3497,#1F4E79,Тестовый товар 011 для раздела krossovki-muzhskie,nike,Nike,krossovki-muzhskie,set-3,4
+product,product-012,Женская одежда 012,,true,3634,#2E8B57,Тестовый товар 012 для раздела zhenskaya-odezhda,adidas,Adidas,zhenskaya-odezhda,set-4,5
+product,product-013,Женская обувь 013,,true,3771,#D4A017,Тестовый товар 013 для раздела zhenskaya-obuv,puma,Puma,zhenskaya-obuv,set-5,3
+product,product-014,Мужская одежда 014,,true,3908,#6C3483,Тестовый товар 014 для раздела muzhskaya-odezhda,reebok,Reebok,muzhskaya-odezhda,set-6,4
+product,product-015,Мужская обувь 015,,true,4045,#111111,Тестовый товар 015 для раздела muzhskaya-obuv,new-balance,New Balance,muzhskaya-obuv,set-7,5
+product,product-016,Аксессуар 016,,true,4182,#F5F5F5,Тестовый товар 016 для раздела aksessuary,nike,Nike,aksessuary,set-8,3
+product,product-017,Платье 017,,true,4319,#C0392B,Тестовый товар 017 для раздела platya,adidas,Adidas,platya,set-1,4
+product,product-018,Кроссовки женские 018,,true,4456,#1F4E79,Тестовый товар 018 для раздела krossovki-zhenskie,puma,Puma,krossovki-zhenskie,set-2,5
+product,product-019,Кроссовки мужские 019,,true,4593,#2E8B57,Тестовый товар 019 для раздела krossovki-muzhskie,reebok,Reebok,krossovki-muzhskie,set-3,3
+product,product-020,Женская одежда 020,,true,4730,#D4A017,Тестовый товар 020 для раздела zhenskaya-odezhda,new-balance,New Balance,zhenskaya-odezhda,set-4,4
+product,product-021,Женская обувь 021,,true,4867,#6C3483,Тестовый товар 021 для раздела zhenskaya-obuv,nike,Nike,zhenskaya-obuv,set-5,5
+product,product-022,Мужская одежда 022,,true,5004,#111111,Тестовый товар 022 для раздела muzhskaya-odezhda,adidas,Adidas,muzhskaya-odezhda,set-6,3
+product,product-023,Мужская обувь 023,,true,5141,#F5F5F5,Тестовый товар 023 для раздела muzhskaya-obuv,puma,Puma,muzhskaya-obuv,set-7,4
+product,product-024,Аксессуар 024,,true,5278,#C0392B,Тестовый товар 024 для раздела aksessuary,reebok,Reebok,aksessuary,set-8,5
+product,product-025,Платье 025,,true,5415,#1F4E79,Тестовый товар 025 для раздела platya,new-balance,New Balance,platya,set-1,3
+product,product-026,Кроссовки женские 026,,true,5552,#2E8B57,Тестовый товар 026 для раздела krossovki-zhenskie,nike,Nike,krossovki-zhenskie,set-2,4
+product,product-027,Кроссовки мужские 027,,true,5689,#D4A017,Тестовый товар 027 для раздела krossovki-muzhskie,adidas,Adidas,krossovki-muzhskie,set-3,5
+product,product-028,Женская одежда 028,,true,5826,#6C3483,Тестовый товар 028 для раздела zhenskaya-odezhda,puma,Puma,zhenskaya-odezhda,set-4,3
+product,product-029,Женская обувь 029,,true,5963,#111111,Тестовый товар 029 для раздела zhenskaya-obuv,reebok,Reebok,zhenskaya-obuv,set-5,4
+product,product-030,Мужская одежда 030,,true,6100,#F5F5F5,Тестовый товар 030 для раздела muzhskaya-odezhda,new-balance,New Balance,muzhskaya-odezhda,set-6,5
+product,product-031,Мужская обувь 031,,true,6237,#C0392B,Тестовый товар 031 для раздела muzhskaya-obuv,nike,Nike,muzhskaya-obuv,set-7,3
+product,product-032,Аксессуар 032,,true,6374,#1F4E79,Тестовый товар 032 для раздела aksessuary,adidas,Adidas,aksessuary,set-8,4
+product,product-033,Платье 033,,true,6511,#2E8B57,Тестовый товар 033 для раздела platya,puma,Puma,platya,set-1,5
+product,product-034,Кроссовки женские 034,,true,6648,#D4A017,Тестовый товар 034 для раздела krossovki-zhenskie,reebok,Reebok,krossovki-zhenskie,set-2,3
+product,product-035,Кроссовки мужские 035,,true,6785,#6C3483,Тестовый товар 035 для раздела krossovki-muzhskie,new-balance,New Balance,krossovki-muzhskie,set-3,4
+product,product-036,Женская одежда 036,,true,6922,#111111,Тестовый товар 036 для раздела zhenskaya-odezhda,nike,Nike,zhenskaya-odezhda,set-4,5
+product,product-037,Женская обувь 037,,true,7059,#F5F5F5,Тестовый товар 037 для раздела zhenskaya-obuv,adidas,Adidas,zhenskaya-obuv,set-5,3
+product,product-038,Мужская одежда 038,,true,7196,#C0392B,Тестовый товар 038 для раздела muzhskaya-odezhda,puma,Puma,muzhskaya-odezhda,set-6,4
+product,product-039,Мужская обувь 039,,true,7333,#1F4E79,Тестовый товар 039 для раздела muzhskaya-obuv,reebok,Reebok,muzhskaya-obuv,set-7,5
+product,product-040,Аксессуар 040,,true,7470,#2E8B57,Тестовый товар 040 для раздела aksessuary,new-balance,New Balance,aksessuary,set-8,3
+product,product-041,Платье 041,,true,7607,#D4A017,Тестовый товар 041 для раздела platya,nike,Nike,platya,set-1,4
+product,product-042,Кроссовки женские 042,,true,7744,#6C3483,Тестовый товар 042 для раздела krossovki-zhenskie,adidas,Adidas,krossovki-zhenskie,set-2,5
+product,product-043,Кроссовки мужские 043,,true,7881,#111111,Тестовый товар 043 для раздела krossovki-muzhskie,puma,Puma,krossovki-muzhskie,set-3,3
+product,product-044,Женская одежда 044,,true,8018,#F5F5F5,Тестовый товар 044 для раздела zhenskaya-odezhda,reebok,Reebok,zhenskaya-odezhda,set-4,4
+product,product-045,Женская обувь 045,,true,8155,#C0392B,Тестовый товар 045 для раздела zhenskaya-obuv,new-balance,New Balance,zhenskaya-obuv,set-5,5
+product,product-046,Мужская одежда 046,,true,8292,#1F4E79,Тестовый товар 046 для раздела muzhskaya-odezhda,nike,Nike,muzhskaya-odezhda,set-6,3
+product,product-047,Мужская обувь 047,,true,8429,#2E8B57,Тестовый товар 047 для раздела muzhskaya-obuv,adidas,Adidas,muzhskaya-obuv,set-7,4
+product,product-048,Аксессуар 048,,true,8566,#D4A017,Тестовый товар 048 для раздела aksessuary,puma,Puma,aksessuary,set-8,5
+product,product-049,Платье 049,,true,8703,#6C3483,Тестовый товар 049 для раздела platya,reebok,Reebok,platya,set-1,3
+product,product-050,Кроссовки женские 050,,true,8840,#111111,Тестовый товар 050 для раздела krossovki-zhenskie,new-balance,New Balance,krossovki-zhenskie,set-2,4
+product,product-051,Кроссовки мужские 051,,true,8977,#F5F5F5,Тестовый товар 051 для раздела krossovki-muzhskie,nike,Nike,krossovki-muzhskie,set-3,5
+product,product-052,Женская одежда 052,,true,9114,#C0392B,Тестовый товар 052 для раздела zhenskaya-odezhda,adidas,Adidas,zhenskaya-odezhda,set-4,3
+product,product-053,Женская обувь 053,,true,9251,#1F4E79,Тестовый товар 053 для раздела zhenskaya-obuv,puma,Puma,zhenskaya-obuv,set-5,4
+product,product-054,Мужская одежда 054,,true,9388,#2E8B57,Тестовый товар 054 для раздела muzhskaya-odezhda,reebok,Reebok,muzhskaya-odezhda,set-6,5
+product,product-055,Мужская обувь 055,,true,9525,#D4A017,Тестовый товар 055 для раздела muzhskaya-obuv,new-balance,New Balance,muzhskaya-obuv,set-7,3
+product,product-056,Аксессуар 056,,true,9662,#6C3483,Тестовый товар 056 для раздела aksessuary,nike,Nike,aksessuary,set-8,4
+product,product-057,Платье 057,,true,9799,#111111,Тестовый товар 057 для раздела platya,adidas,Adidas,platya,set-1,5
+product,product-058,Кроссовки женские 058,,true,9936,#F5F5F5,Тестовый товар 058 для раздела krossovki-zhenskie,puma,Puma,krossovki-zhenskie,set-2,3
+product,product-059,Кроссовки мужские 059,,true,10073,#C0392B,Тестовый товар 059 для раздела krossovki-muzhskie,reebok,Reebok,krossovki-muzhskie,set-3,4
+product,product-060,Женская одежда 060,,true,10210,#1F4E79,Тестовый товар 060 для раздела zhenskaya-odezhda,new-balance,New Balance,zhenskaya-odezhda,set-4,5
+product,product-061,Женская обувь 061,,true,10347,#2E8B57,Тестовый товар 061 для раздела zhenskaya-obuv,nike,Nike,zhenskaya-obuv,set-5,3
+product,product-062,Мужская одежда 062,,true,10484,#D4A017,Тестовый товар 062 для раздела muzhskaya-odezhda,adidas,Adidas,muzhskaya-odezhda,set-6,4
+product,product-063,Мужская обувь 063,,true,10621,#6C3483,Тестовый товар 063 для раздела muzhskaya-obuv,puma,Puma,muzhskaya-obuv,set-7,5
+product,product-064,Аксессуар 064,,true,10758,#111111,Тестовый товар 064 для раздела aksessuary,reebok,Reebok,aksessuary,set-8,3
+product,product-065,Платье 065,,true,10895,#F5F5F5,Тестовый товар 065 для раздела platya,new-balance,New Balance,platya,set-1,4
+product,product-066,Кроссовки женские 066,,true,11032,#C0392B,Тестовый товар 066 для раздела krossovki-zhenskie,nike,Nike,krossovki-zhenskie,set-2,5
+product,product-067,Кроссовки мужские 067,,true,11169,#1F4E79,Тестовый товар 067 для раздела krossovki-muzhskie,adidas,Adidas,krossovki-muzhskie,set-3,3
+product,product-068,Женская одежда 068,,true,11306,#2E8B57,Тестовый товар 068 для раздела zhenskaya-odezhda,puma,Puma,zhenskaya-odezhda,set-4,4
+product,product-069,Женская обувь 069,,true,11443,#D4A017,Тестовый товар 069 для раздела zhenskaya-obuv,reebok,Reebok,zhenskaya-obuv,set-5,5
+product,product-070,Мужская одежда 070,,true,11580,#6C3483,Тестовый товар 070 для раздела muzhskaya-odezhda,new-balance,New Balance,muzhskaya-odezhda,set-6,3
+product,product-071,Мужская обувь 071,,true,11717,#111111,Тестовый товар 071 для раздела muzhskaya-obuv,nike,Nike,muzhskaya-obuv,set-7,4
+product,product-072,Аксессуар 072,,true,11854,#F5F5F5,Тестовый товар 072 для раздела aksessuary,adidas,Adidas,aksessuary,set-8,5
+product,product-073,Платье 073,,true,11991,#C0392B,Тестовый товар 073 для раздела platya,puma,Puma,platya,set-1,3
+product,product-074,Кроссовки женские 074,,true,12128,#1F4E79,Тестовый товар 074 для раздела krossovki-zhenskie,reebok,Reebok,krossovki-zhenskie,set-2,4
+product,product-075,Кроссовки мужские 075,,true,12265,#2E8B57,Тестовый товар 075 для раздела krossovki-muzhskie,new-balance,New Balance,krossovki-muzhskie,set-3,5
+product,product-076,Женская одежда 076,,true,12402,#D4A017,Тестовый товар 076 для раздела zhenskaya-odezhda,nike,Nike,zhenskaya-odezhda,set-4,3
+product,product-077,Женская обувь 077,,true,12539,#6C3483,Тестовый товар 077 для раздела zhenskaya-obuv,adidas,Adidas,zhenskaya-obuv,set-5,4
+product,product-078,Мужская одежда 078,,true,12676,#111111,Тестовый товар 078 для раздела muzhskaya-odezhda,puma,Puma,muzhskaya-odezhda,set-6,5
+product,product-079,Мужская обувь 079,,true,12813,#F5F5F5,Тестовый товар 079 для раздела muzhskaya-obuv,reebok,Reebok,muzhskaya-obuv,set-7,3
+product,product-080,Аксессуар 080,,true,12950,#C0392B,Тестовый товар 080 для раздела aksessuary,new-balance,New Balance,aksessuary,set-8,4
+product,product-081,Платье 081,,true,13087,#1F4E79,Тестовый товар 081 для раздела platya,nike,Nike,platya,set-1,5
+product,product-082,Кроссовки женские 082,,true,13224,#2E8B57,Тестовый товар 082 для раздела krossovki-zhenskie,adidas,Adidas,krossovki-zhenskie,set-2,3
+product,product-083,Кроссовки мужские 083,,true,13361,#D4A017,Тестовый товар 083 для раздела krossovki-muzhskie,puma,Puma,krossovki-muzhskie,set-3,4
+product,product-084,Женская одежда 084,,true,13498,#6C3483,Тестовый товар 084 для раздела zhenskaya-odezhda,reebok,Reebok,zhenskaya-odezhda,set-4,5
+product,product-085,Женская обувь 085,,true,13635,#111111,Тестовый товар 085 для раздела zhenskaya-obuv,new-balance,New Balance,zhenskaya-obuv,set-5,3
+product,product-086,Мужская одежда 086,,true,13772,#F5F5F5,Тестовый товар 086 для раздела muzhskaya-odezhda,nike,Nike,muzhskaya-odezhda,set-6,4
+product,product-087,Мужская обувь 087,,true,13909,#C0392B,Тестовый товар 087 для раздела muzhskaya-obuv,adidas,Adidas,muzhskaya-obuv,set-7,5
+product,product-088,Аксессуар 088,,true,14046,#1F4E79,Тестовый товар 088 для раздела aksessuary,puma,Puma,aksessuary,set-8,3
+product,product-089,Платье 089,,true,14183,#2E8B57,Тестовый товар 089 для раздела platya,reebok,Reebok,platya,set-1,4
+product,product-090,Кроссовки женские 090,,true,14320,#D4A017,Тестовый товар 090 для раздела krossovki-zhenskie,new-balance,New Balance,krossovki-zhenskie,set-2,5
+product,product-091,Кроссовки мужские 091,,true,14457,#6C3483,Тестовый товар 091 для раздела krossovki-muzhskie,nike,Nike,krossovki-muzhskie,set-3,3
+product,product-092,Женская одежда 092,,true,14594,#111111,Тестовый товар 092 для раздела zhenskaya-odezhda,adidas,Adidas,zhenskaya-odezhda,set-4,4
+product,product-093,Женская обувь 093,,true,14731,#F5F5F5,Тестовый товар 093 для раздела zhenskaya-obuv,puma,Puma,zhenskaya-obuv,set-5,5
+product,product-094,Мужская одежда 094,,true,14868,#C0392B,Тестовый товар 094 для раздела muzhskaya-odezhda,reebok,Reebok,muzhskaya-odezhda,set-6,3
+product,product-095,Мужская обувь 095,,true,15005,#1F4E79,Тестовый товар 095 для раздела muzhskaya-obuv,new-balance,New Balance,muzhskaya-obuv,set-7,4
+product,product-096,Аксессуар 096,,true,15142,#2E8B57,Тестовый товар 096 для раздела aksessuary,nike,Nike,aksessuary,set-8,5
+product,product-097,Платье 097,,true,15279,#D4A017,Тестовый товар 097 для раздела platya,adidas,Adidas,platya,set-1,3
+product,product-098,Кроссовки женские 098,,true,15416,#6C3483,Тестовый товар 098 для раздела krossovki-zhenskie,puma,Puma,krossovki-zhenskie,set-2,4
+product,product-099,Кроссовки мужские 099,,true,15553,#111111,Тестовый товар 099 для раздела krossovki-muzhskie,reebok,Reebok,krossovki-muzhskie,set-3,5
+product,product-100,Женская одежда 100,,true,15690,#F5F5F5,Тестовый товар 100 для раздела zhenskaya-odezhda,new-balance,New Balance,zhenskaya-odezhda,set-4,3
+product,product-101,Женская обувь 101,,true,15827,#C0392B,Тестовый товар 101 для раздела zhenskaya-obuv,nike,Nike,zhenskaya-obuv,set-5,4
+product,product-102,Мужская одежда 102,,true,15964,#1F4E79,Тестовый товар 102 для раздела muzhskaya-odezhda,adidas,Adidas,muzhskaya-odezhda,set-6,5
+product,product-103,Мужская обувь 103,,true,2101,#2E8B57,Тестовый товар 103 для раздела muzhskaya-obuv,puma,Puma,muzhskaya-obuv,set-7,3
+product,product-104,Аксессуар 104,,true,2238,#D4A017,Тестовый товар 104 для раздела aksessuary,reebok,Reebok,aksessuary,set-8,4
+product,product-105,Платье 105,,true,2375,#6C3483,Тестовый товар 105 для раздела platya,new-balance,New Balance,platya,set-1,5
+product,product-106,Кроссовки женские 106,,true,2512,#111111,Тестовый товар 106 для раздела krossovki-zhenskie,nike,Nike,krossovki-zhenskie,set-2,3
+product,product-107,Кроссовки мужские 107,,true,2649,#F5F5F5,Тестовый товар 107 для раздела krossovki-muzhskie,adidas,Adidas,krossovki-muzhskie,set-3,4
+product,product-108,Женская одежда 108,,true,2786,#C0392B,Тестовый товар 108 для раздела zhenskaya-odezhda,puma,Puma,zhenskaya-odezhda,set-4,5
+product,product-109,Женская обувь 109,,true,2923,#1F4E79,Тестовый товар 109 для раздела zhenskaya-obuv,reebok,Reebok,zhenskaya-obuv,set-5,3
+product,product-110,Мужская одежда 110,,true,3060,#2E8B57,Тестовый товар 110 для раздела muzhskaya-odezhda,new-balance,New Balance,muzhskaya-odezhda,set-6,4
+product,product-111,Мужская обувь 111,,true,3197,#D4A017,Тестовый товар 111 для раздела muzhskaya-obuv,nike,Nike,muzhskaya-obuv,set-7,5
+product,product-112,Аксессуар 112,,true,3334,#6C3483,Тестовый товар 112 для раздела aksessuary,adidas,Adidas,aksessuary,set-8,3
+product,product-113,Платье 113,,true,3471,#111111,Тестовый товар 113 для раздела platya,puma,Puma,platya,set-1,4
+product,product-114,Кроссовки женские 114,,true,3608,#F5F5F5,Тестовый товар 114 для раздела krossovki-zhenskie,reebok,Reebok,krossovki-zhenskie,set-2,5
+product,product-115,Кроссовки мужские 115,,true,3745,#C0392B,Тестовый товар 115 для раздела krossovki-muzhskie,new-balance,New Balance,krossovki-muzhskie,set-3,3
+product,product-116,Женская одежда 116,,true,3882,#1F4E79,Тестовый товар 116 для раздела zhenskaya-odezhda,nike,Nike,zhenskaya-odezhda,set-4,4
+product,product-117,Женская обувь 117,,true,4019,#2E8B57,Тестовый товар 117 для раздела zhenskaya-obuv,adidas,Adidas,zhenskaya-obuv,set-5,5
+product,product-118,Мужская одежда 118,,true,4156,#D4A017,Тестовый товар 118 для раздела muzhskaya-odezhda,puma,Puma,muzhskaya-odezhda,set-6,3
+product,product-119,Мужская обувь 119,,true,4293,#6C3483,Тестовый товар 119 для раздела muzhskaya-obuv,reebok,Reebok,muzhskaya-obuv,set-7,4
+product,product-120,Аксессуар 120,,true,4430,#111111,Тестовый товар 120 для раздела aksessuary,new-balance,New Balance,aksessuary,set-8,5
+product,product-121,Платье 121,,true,4567,#F5F5F5,Тестовый товар 121 для раздела platya,nike,Nike,platya,set-1,3
+product,product-122,Кроссовки женские 122,,true,4704,#C0392B,Тестовый товар 122 для раздела krossovki-zhenskie,adidas,Adidas,krossovki-zhenskie,set-2,4
+product,product-123,Кроссовки мужские 123,,true,4841,#1F4E79,Тестовый товар 123 для раздела krossovki-muzhskie,puma,Puma,krossovki-muzhskie,set-3,5
+product,product-124,Женская одежда 124,,true,4978,#2E8B57,Тестовый товар 124 для раздела zhenskaya-odezhda,reebok,Reebok,zhenskaya-odezhda,set-4,3
+product,product-125,Женская обувь 125,,true,5115,#D4A017,Тестовый товар 125 для раздела zhenskaya-obuv,new-balance,New Balance,zhenskaya-obuv,set-5,4
+product,product-126,Мужская одежда 126,,true,5252,#6C3483,Тестовый товар 126 для раздела muzhskaya-odezhda,nike,Nike,muzhskaya-odezhda,set-6,5
+product,product-127,Мужская обувь 127,,true,5389,#111111,Тестовый товар 127 для раздела muzhskaya-obuv,adidas,Adidas,muzhskaya-obuv,set-7,3
+product,product-128,Аксессуар 128,,true,5526,#F5F5F5,Тестовый товар 128 для раздела aksessuary,puma,Puma,aksessuary,set-8,4
+product,product-129,Платье 129,,true,5663,#C0392B,Тестовый товар 129 для раздела platya,reebok,Reebok,platya,set-1,5
+product,product-130,Кроссовки женские 130,,true,5800,#1F4E79,Тестовый товар 130 для раздела krossovki-zhenskie,new-balance,New Balance,krossovki-zhenskie,set-2,3
+product,product-131,Кроссовки мужские 131,,true,5937,#2E8B57,Тестовый товар 131 для раздела krossovki-muzhskie,nike,Nike,krossovki-muzhskie,set-3,4
+product,product-132,Женская одежда 132,,true,6074,#D4A017,Тестовый товар 132 для раздела zhenskaya-odezhda,adidas,Adidas,zhenskaya-odezhda,set-4,5
+product,product-133,Женская обувь 133,,true,6211,#6C3483,Тестовый товар 133 для раздела zhenskaya-obuv,puma,Puma,zhenskaya-obuv,set-5,3
+product,product-134,Мужская одежда 134,,true,6348,#111111,Тестовый товар 134 для раздела muzhskaya-odezhda,reebok,Reebok,muzhskaya-odezhda,set-6,4
+product,product-135,Мужская обувь 135,,true,6485,#F5F5F5,Тестовый товар 135 для раздела muzhskaya-obuv,new-balance,New Balance,muzhskaya-obuv,set-7,5
+product,product-136,Аксессуар 136,,true,6622,#C0392B,Тестовый товар 136 для раздела aksessuary,nike,Nike,aksessuary,set-8,3
+product,product-137,Платье 137,,true,6759,#1F4E79,Тестовый товар 137 для раздела platya,adidas,Adidas,platya,set-1,4
+product,product-138,Кроссовки женские 138,,true,6896,#2E8B57,Тестовый товар 138 для раздела krossovki-zhenskie,puma,Puma,krossovki-zhenskie,set-2,5
+product,product-139,Кроссовки мужские 139,,true,7033,#D4A017,Тестовый товар 139 для раздела krossovki-muzhskie,reebok,Reebok,krossovki-muzhskie,set-3,3
+product,product-140,Женская одежда 140,,true,7170,#6C3483,Тестовый товар 140 для раздела zhenskaya-odezhda,new-balance,New Balance,zhenskaya-odezhda,set-4,4
+product,product-141,Женская обувь 141,,true,7307,#111111,Тестовый товар 141 для раздела zhenskaya-obuv,nike,Nike,zhenskaya-obuv,set-5,5
+product,product-142,Мужская одежда 142,,true,7444,#F5F5F5,Тестовый товар 142 для раздела muzhskaya-odezhda,adidas,Adidas,muzhskaya-odezhda,set-6,3
+product,product-143,Мужская обувь 143,,true,7581,#C0392B,Тестовый товар 143 для раздела muzhskaya-obuv,puma,Puma,muzhskaya-obuv,set-7,4
+product,product-144,Аксессуар 144,,true,7718,#1F4E79,Тестовый товар 144 для раздела aksessuary,reebok,Reebok,aksessuary,set-8,5
+product,product-145,Платье 145,,true,7855,#2E8B57,Тестовый товар 145 для раздела platya,new-balance,New Balance,platya,set-1,3
+product,product-146,Кроссовки женские 146,,true,7992,#D4A017,Тестовый товар 146 для раздела krossovki-zhenskie,nike,Nike,krossovki-zhenskie,set-2,4
+product,product-147,Кроссовки мужские 147,,true,8129,#6C3483,Тестовый товар 147 для раздела krossovki-muzhskie,adidas,Adidas,krossovki-muzhskie,set-3,5
+product,product-148,Женская одежда 148,,true,8266,#111111,Тестовый товар 148 для раздела zhenskaya-odezhda,puma,Puma,zhenskaya-odezhda,set-4,3
+product,product-149,Женская обувь 149,,true,8403,#F5F5F5,Тестовый товар 149 для раздела zhenskaya-obuv,reebok,Reebok,zhenskaya-obuv,set-5,4
+product,product-150,Мужская одежда 150,,true,8540,#C0392B,Тестовый товар 150 для раздела muzhskaya-odezhda,new-balance,New Balance,muzhskaya-odezhda,set-6,5

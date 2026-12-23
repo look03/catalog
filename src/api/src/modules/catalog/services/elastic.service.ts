@@ -1,4 +1,9 @@
 import { Injectable, InternalServerErrorException, OnModuleInit } from '@nestjs/common';
+
+/** У разделов и товаров свои числовые id, поэтому в индексе они не должны совпадать. */
+export function elasticDocumentId(type: string, id: string | number): string {
+  return `${type}-${id}`;
+}
 import { Client } from '@elastic/elasticsearch';
 import { getElasticAuth } from './elastic.config';
 import { ElasticSearchOptions, ElasticSearchResult } from '../types/elastic-search.types';
@@ -122,7 +127,12 @@ export class ElasticService implements OnModuleInit {
   async bulk(index: string, documents: Array<Record<string, unknown>>): Promise<void> {
     try {
       const operations = documents.flatMap((doc) => [
-        { index: { _index: index, _id: String(doc.id) } },
+        {
+          index: {
+            _index: index,
+            _id: elasticDocumentId(String(doc.type ?? 'element'), String(doc.id)),
+          },
+        },
         doc,
       ]);
 
@@ -151,12 +161,20 @@ export class ElasticService implements OnModuleInit {
       const inactiveDocs = documents.filter((doc) => doc.active === false);
 
       const updateOperations = activeDocs.flatMap((doc) => [
-        { update: { _index: index, _id: String(doc.id) } },
+        {
+          update: {
+            _index: index,
+            _id: elasticDocumentId(String(doc.type ?? 'element'), String(doc.id)),
+          },
+        },
         { doc, doc_as_upsert: true },
       ]);
 
       const deleteOperations = inactiveDocs.map((doc) => ({
-        delete: { _index: index, _id: String(doc.id) },
+        delete: {
+          _index: index,
+          _id: elasticDocumentId(String(doc.type ?? 'element'), String(doc.id)),
+        },
       }));
 
       const operations = [...updateOperations, ...deleteOperations];

@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { IndexDocumentCommand } from '../impl/index-document.command';
-import { ElasticService } from '../../services/elastic.service';
+import { ElasticService, elasticDocumentId } from '../../services/elastic.service';
 
 @CommandHandler(IndexDocumentCommand)
 export class IndexDocumentHandler implements ICommandHandler<IndexDocumentCommand> {
@@ -11,6 +11,9 @@ export class IndexDocumentHandler implements ICommandHandler<IndexDocumentComman
    * @param command — команда с документом
    */
   async execute(command: IndexDocumentCommand) {
-    await this.elasticService.updateOrCreate(command.document.id.toString(), command.document);
+    await this.elasticService.updateOrCreate(
+      elasticDocumentId(command.document.type, command.document.id),
+      command.document,
+    );
   }
 }

@@ -35,7 +35,9 @@ export class UpdateProductHandler implements ICommandHandler<UpdateProductComman
           throw new NotFoundException(`Product with id ${command.id} not found`);
         }
 
-        if (command.title) {
+        if (command.code) {
+          product.code = command.code;
+        } else if (command.title) {
           product.code = transliterate(command.title) as string;
         }
 

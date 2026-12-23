@@ -5,7 +5,8 @@ export default {
     productDeleted: 'Товар удален',
     sectionAdded: 'Раздел добавлен',
     sectionUpdated: 'Раздел обновлён',
-    sectionDeleted: 'Раздел удалён'
+    sectionDeleted: 'Раздел удалён',
+    contentImported: 'Контент загружен'
   },
   auth: {
     login: 'Войти',
@@ -20,6 +21,15 @@ export default {
     cancel: 'Отменить',
     delete: 'Удалить'
   },
+  importCsv: {
+    title: 'Загрузить контент',
+    upload: 'Загрузить',
+    cancel: 'Отменить',
+    fileRequired: 'Выберите CSV файл',
+    uploading: 'Загрузка файла',
+    processing: 'Импорт и переиндексация',
+    progress: '{percent}%'
+  },
   tableActions: {
     tooltipMenu: 'Открыть меню действий',
     tooltipSectionProducts: 'Показать товары этого раздела',
@@ -30,6 +40,9 @@ export default {
     title: 'Административная панель',
     addProduct: 'Добавить товар',
     addSection: 'Добавить раздел',
+    reindex: 'Переиндексировать',
+    reindexProgress: 'Переиндексация {percent}%',
+    importCsv: 'Добавить товары из файла',
     toCatalog: 'В каталог',
     admin: 'Админка',
     sectionProducts: 'Товары'

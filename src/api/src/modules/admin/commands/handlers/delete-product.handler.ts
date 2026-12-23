@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { NotFoundException, InternalServerErrorException } from '@nestjs/common';
 import { DeleteDocumentCommand } from '../../../catalog/commands/impl/delete-document.command';
+import { elasticDocumentId } from '../../../catalog/services/elastic.service';
 import { ProductImage } from '../../entities/product-images.entity';
 import path from 'path';
 import { FileStorageService } from '../../../common/services/file-storage.service';
@@ -44,7 +45,9 @@ export class DeleteProductHandler implements ICommandHandler<DeleteProductComman
       }
 
       await this.repo.remove(product);
-      await this.commandBus.execute(new DeleteDocumentCommand(command.id.toString()));
+      await this.commandBus.execute(
+        new DeleteDocumentCommand(elasticDocumentId('element', command.id)),
+      );
       if (imagesDir) {
         await this.fileStorage.clearDirectory(imagesDir);
       }

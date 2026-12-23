@@ -10,6 +10,7 @@ import { useAdminStore } from '../stores/adminStore';
 import type { User } from '~/types';
 import { isNotEmptyObject } from '~/utils/object.operations';
 import { useApi } from '~/composables/useApi';
+import { useAuthModule } from '~/modules/auth/global';
 
 export async function getListProducts(adminStore: ReturnType<typeof useAdminStore>): Promise<void> {
   try {
@@ -127,6 +128,80 @@ export async function deleteRow(id: number): Promise<void> {
   } else {
     await deleteSection(id, adminStore);
   }
+}
+
+export type ReindexProgress = {
+  percent: number;
+  status: 'idle' | 'running' | 'done' | 'error';
+};
+
+export async function reIndexElastic(): Promise<void> {
+  await useApi.post('/admin/re-index/', {}, {}, {}, { auth: true });
+}
+
+export async function getReindexProgress(): Promise<ReindexProgress> {
+  return useApi.get<ReindexProgress>('/admin/re-index/progress', {}, {}, { auth: true });
+}
+
+export type CsvImportResult = {
+  sections: number;
+  products: number;
+};
+
+export function importCsvFile(
+  file: File,
+  onProgress: (percent: number) => void,
+  abortSignal?: AbortSignal
+): Promise<CsvImportResult> {
+  const config = useRuntimeConfig();
+  const auth = useAuthModule();
+  const baseURL = String(config.public.apiBase || '').replace(/\/$/, '');
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${baseURL}/admin/import-csv/`);
+    xhr.withCredentials = true;
+
+    if (auth.accessToken?.value) {
+      xhr.setRequestHeader('Authorization', `Bearer ${auth.accessToken.value}`);
+    }
+
+    xhr.upload.onprogress = (event) => {
+      if (!event.lengthComputable) {
+        return;
+      }
+      onProgress(Math.round((event.loaded / event.total) * 100));
+    };
+
+    xhr.onload = () => {
+      try {
+        const payload = JSON.parse(xhr.responseText) as {
+          success?: boolean;
+          data?: CsvImportResult;
+          message?: string;
+        };
+
+        if (xhr.status >= 200 && xhr.status < 300 && payload.success && payload.data) {
+          onProgress(100);
+          resolve(payload.data);
+          return;
+        }
+
+        reject(new Error(payload.message || 'CSV_IMPORT_FAILED'));
+      } catch (error) {
+        reject(error);
+      }
+    };
+
+    xhr.onerror = () => reject(new Error('CSV_IMPORT_FAILED'));
+    xhr.onabort = () => reject(new Error('CSV_IMPORT_ABORTED'));
+
+    abortSignal?.addEventListener('abort', () => xhr.abort());
+
+    const formData = new FormData();
+    formData.append('file', file);
+    xhr.send(formData);
+  });
 }
 
 export async function getUserData(): Promise<void> {

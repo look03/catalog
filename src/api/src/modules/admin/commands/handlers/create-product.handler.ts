@@ -28,10 +28,11 @@ export class CreateProductHandler implements ICommandHandler<CreateProductComman
       return await this.dataSource.transaction(async (manager): Promise<number> => {
         const fields = {
           title: command.title,
-          code: transliterate(command.title) ?? undefined,
+          code: command.code ?? transliterate(command.title) ?? undefined,
           preview_text: command.preview_text ?? undefined,
           color: command.color ?? undefined,
           price: command.price,
+          active: command.active ?? true,
         };
 
         const product: Product = manager.create(Product, fields);

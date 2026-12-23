@@ -5,6 +5,7 @@ import { CreateProductHandler } from './create-product.handler';
 import { UpdateProductHandler } from './update-product.handler';
 import { DeleteProductHandler } from './delete-product.handler';
 import { ReIndexSearchHandler } from './reindex-search.handler';
+import { ImportCsvHandler } from './import-csv.handler';
 export const commandHandlers = [
   CreateSectionHandler,
   CreateProductHandler,
@@ -13,4 +14,5 @@ export const commandHandlers = [
   DeleteProductHandler,
   UpdateProductHandler,
   ReIndexSearchHandler,
+  ImportCsvHandler,
 ];

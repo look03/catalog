@@ -7,6 +7,7 @@
     :size="props.size"
     :variant="props.variant"
     :title="props.title"
+    :disabled="props.disabled"
     @click="$emit('click', $event)"
   />
 </template>
@@ -29,6 +30,7 @@ const props = withDefaults(
     color?: 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'error' | 'neutral';
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
     variant?: 'link' | 'solid' | 'outline' | 'soft' | 'subtle' | 'ghost';
+    disabled?: boolean;
   }>(),
   {
     name: undefined,
@@ -36,7 +38,8 @@ const props = withDefaults(
     icon: undefined,
     size: undefined,
     color: 'primary',
-    variant: undefined
+    variant: undefined,
+    disabled: false
   }
 );
 </script>

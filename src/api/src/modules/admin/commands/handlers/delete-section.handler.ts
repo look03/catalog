@@ -2,6 +2,7 @@ import { CommandBus, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { DeleteSectionCommand } from '../impl/delete-section.command';
 import { InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { DeleteDocumentCommand } from '../../../catalog/commands/impl/delete-document.command';
+import { elasticDocumentId } from '../../../catalog/services/elastic.service';
 import { getDetailsErrorUtil } from '../../../../common/utils/error.utils';
 import { SectionService } from '../../services/section.service';
 import { Section } from '../../entities/section.entity';
@@ -159,10 +160,14 @@ export class DeleteSectionHandler implements ICommandHandler<DeleteSectionComman
 
   private async removeElasticDocuments(sectionIds: number[], productIds: number[]): Promise<void> {
     for (const sectionId of sectionIds) {
-      await this.commandBus.execute(new DeleteDocumentCommand(String(sectionId)));
+      await this.commandBus.execute(
+        new DeleteDocumentCommand(elasticDocumentId('section', sectionId)),
+      );
     }
     for (const productId of productIds) {
-      await this.commandBus.execute(new DeleteDocumentCommand(String(productId)));
+      await this.commandBus.execute(
+        new DeleteDocumentCommand(elasticDocumentId('element', productId)),
+      );
     }
   }
 

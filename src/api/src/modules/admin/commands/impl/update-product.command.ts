@@ -10,5 +10,6 @@ export class UpdateProductCommand {
     public readonly brand_id?: number,
     public readonly images?: Express.Multer.File[],
     public readonly image_ids_to_remove?: number[],
+    public readonly code?: string,
   ) {}
 }

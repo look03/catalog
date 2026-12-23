@@ -23,10 +23,11 @@ export class CreateSectionHandler implements ICommandHandler<CreateSectionComman
    */
   async execute(command: CreateSectionCommand) {
     try {
-      const code = transliterate(command.title) ?? undefined;
+      const code = command.code ?? transliterate(command.title) ?? undefined;
       const fields = {
         title: command.title,
         code,
+        active: command.active ?? true,
       };
 
       const section = this.repo.create(fields);

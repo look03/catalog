@@ -8,10 +8,14 @@ import {
   ParseIntPipe,
   Delete,
   UploadedFiles,
+  UploadedFile,
   Query,
   Req,
   UseGuards,
+  UseInterceptors,
+  BadRequestException,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { BaseProductDto } from './dto/base-product.dto';
@@ -26,6 +30,8 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { UploadFiles } from '../../common/decorators/upload-files.decorator';
 import { ReIndexSearchCommand } from './commands/impl/reindex-search.command';
+import { ImportCsvCommand } from './commands/impl/import-csv.command';
+import type { CsvImportResult } from './interfaces/csv-import.interface';
 import { ReindexProgressService } from '../catalog/services/reindex-progress.service';
 import type { ReindexProgress } from '../catalog/services/reindex-progress.service';
 import { GetProductsQuery } from './queries/impl/get-products.query';
@@ -279,6 +285,29 @@ export class AdminController {
   @ApiOperation({ summary: 'Переиндексировать эластик' })
   reIndex() {
     return this.commandBus.execute(new ReIndexSearchCommand());
+  }
+
+  /**
+   * Импортирует разделы и товары из CSV и запускает полную переиндексацию.
+   */
+  @Post('import-csv/')
+  @ApiOperation({ summary: 'Загрузить контент из CSV' })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 2 * 1024 * 1024 },
+    }),
+  )
+  async importCsv(@UploadedFile() file?: Express.Multer.File): Promise<CsvImportResult> {
+    if (!file?.buffer?.length) {
+      throw new BadRequestException('CSV file is required');
+    }
+
+    const filename = file.originalname?.toLowerCase() ?? '';
+    if (!filename.endsWith('.csv')) {
+      throw new BadRequestException('Only CSV files are allowed');
+    }
+
+    return this.commandBus.execute(new ImportCsvCommand(file.buffer));
   }
 
   /**

@@ -7,5 +7,7 @@ export class CreateProductCommand {
     public readonly preview_text?: string,
     public readonly brand_id?: number,
     public readonly images?: Express.Multer.File[],
+    public readonly code?: string,
+    public readonly active?: boolean,
   ) {}
 }

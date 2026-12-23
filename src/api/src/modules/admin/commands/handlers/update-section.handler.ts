@@ -33,10 +33,15 @@ export class UpdateSectionHandler implements ICommandHandler<UpdateSectionComman
           );
         }
 
-        let code: string = '';
+        let code: string = section.code;
         if (command.title) {
-          code = transliterate(command.title) as string;
           section.title = command.title;
+        }
+        if (command.code) {
+          code = command.code;
+          section.code = code;
+        } else if (command.title) {
+          code = transliterate(command.title) as string;
           section.code = code;
         }
 

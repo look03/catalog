@@ -2,6 +2,9 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-01-17',
   devtools: { enabled: false },
   srcDir: 'app',
+  devServer: {
+    port: 3002
+  },
   css: ['~/assets/styles/ui.css', '~/assets/styles/main.scss'],
   ssr: false,
   typescript: {

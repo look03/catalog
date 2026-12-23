@@ -1,6 +1,10 @@
 <template>
   <div class="wg-table-with-filters">
-    <AdminPanelHeader :table-type="adminStore.tableType" @action:open-panel="setOpenActionsAside" />
+    <AdminPanelHeader
+      :table-type="adminStore.tableType"
+      @action:open-panel="setOpenActionsAside"
+      @action:imported="onSearch"
+    />
     <AdminTableFilter
       :table-type="tableType"
       :filters="filters"
