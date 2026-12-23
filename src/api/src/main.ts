@@ -35,7 +35,7 @@ async function bootstrap() {
 
   if (process.env.NODE_ENV === 'development') {
     app.enableCors({
-      origin: 'http://localhost:3000', // фронтенд адрес
+      origin: ['http://localhost:3000', 'http://localhost:3002'], // фронтенд адрес
       methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
       credentials: true, // если используешь куки
     });

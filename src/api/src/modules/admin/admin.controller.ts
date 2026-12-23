@@ -26,6 +26,8 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { UploadFiles } from '../../common/decorators/upload-files.decorator';
 import { ReIndexSearchCommand } from './commands/impl/reindex-search.command';
+import { ReindexProgressService } from '../catalog/services/reindex-progress.service';
+import type { ReindexProgress } from '../catalog/services/reindex-progress.service';
 import { GetProductsQuery } from './queries/impl/get-products.query';
 import { GetSectionsQuery } from './queries/impl/get-sections.query';
 import { GetBrandsQuery } from './queries/impl/get-brands.query';
@@ -42,8 +44,6 @@ import { DecryptJwtGuard } from '../auth/infrastructure/decript.guard';
 import type { JwtUser } from '../auth/types/auth.types';
 import { UserInfo } from './interfaces/user.interface';
 import { GetUserDataQuery } from './queries/impl/get-user-data.query';
-import { ParseJsonPipe } from '../../common/pipes/parse-json.pipe';
-import { AdminFiltersDto } from './dto/admin-filters.dto';
 import { GetSectionByIdQuery } from './queries/impl/get-section-by-id.query';
 import { GetProductByIdQuery } from './queries/impl/get-product-by-id.query';
 import type { EditProduct } from './interfaces/product.interfaces';
@@ -56,6 +56,7 @@ export class AdminController {
   constructor(
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
+    private readonly reindexProgressService: ReindexProgressService,
   ) {}
 
   /**
@@ -67,7 +68,7 @@ export class AdminController {
   @ApiOperation({ summary: 'Создать секцию' })
   async createSection(
     @Body() dto: BaseSectionDto,
-    @Query() query: Omit<BasePaginationFilterDto, 'filters'>,
+    @Query() query: BasePaginationFilterDto,
   ): Promise<Sections> {
     await this.commandBus.execute(new CreateSectionCommand(dto.sectionName, dto.parentSectionId));
 
@@ -87,7 +88,7 @@ export class AdminController {
   async updateSection(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: BaseSectionDto,
-    @Query() query: Omit<BasePaginationFilterDto, 'filters'>,
+    @Query() query: BasePaginationFilterDto,
   ): Promise<Sections> {
     await this.commandBus.execute(
       new UpdateSectionCommand(id, dto.active, dto.sectionName, dto.parentSectionId),
@@ -107,12 +108,11 @@ export class AdminController {
   @ApiParam({ name: 'id', type: Number })
   async deleteSection(
     @Param('id', ParseIntPipe) id: number,
-    @Query() query: Omit<BasePaginationFilterDto, 'filters'>,
-    @Query('filters', ParseJsonPipe) filters: AdminFiltersDto,
+    @Query() query: BasePaginationFilterDto,
   ): Promise<Sections> {
     await this.commandBus.execute(new DeleteSectionCommand(id));
 
-    const { page, limit, sort, order } = query;
+    const { page, limit, sort, order, filters } = query;
     return this.queryBus.execute(new GetSectionsQuery(page, limit, sort, order, filters));
   }
 
@@ -142,11 +142,8 @@ export class AdminController {
   }
 
   @Get('sections/')
-  async getSections(
-    @Query() query: Omit<BasePaginationFilterDto, 'filters'>,
-    @Query('filters', ParseJsonPipe) filters: AdminFiltersDto,
-  ): Promise<Sections> {
-    const { page, limit, sort, order } = query;
+  async getSections(@Query() query: BasePaginationFilterDto): Promise<Sections> {
+    const { page, limit, sort, order, filters } = query;
     return this.queryBus.execute(new GetSectionsQuery(page, limit, sort, order, filters));
   }
 
@@ -162,7 +159,7 @@ export class AdminController {
   async createProduct(
     @Body() dto: BaseProductDto,
     @UploadedFiles() images: Express.Multer.File[],
-    @Query() query: Omit<BasePaginationFilterDto, 'filters'>,
+    @Query() query: BasePaginationFilterDto,
   ): Promise<Products> {
     await this.commandBus.execute(
       new CreateProductCommand(
@@ -195,7 +192,7 @@ export class AdminController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateProductDto,
     @UploadedFiles() images: Express.Multer.File[],
-    @Query() query: Omit<BasePaginationFilterDto, 'filters'>,
+    @Query() query: BasePaginationFilterDto,
   ): Promise<Products> {
     await this.commandBus.execute(
       new UpdateProductCommand(
@@ -226,12 +223,11 @@ export class AdminController {
   @ApiParam({ name: 'id', type: Number })
   async deleteProduct(
     @Param('id', ParseIntPipe) id: number,
-    @Query() query: Omit<BasePaginationFilterDto, 'filters'>,
-    @Query('filters', ParseJsonPipe) filters: AdminFiltersDto,
+    @Query() query: BasePaginationFilterDto,
   ): Promise<Products> {
     await this.commandBus.execute(new DeleteProductCommand(id));
 
-    const { page, limit, sort, order } = query;
+    const { page, limit, sort, order, filters } = query;
     return this.queryBus.execute(new GetProductsQuery(page, limit, sort, order, filters));
   }
 
@@ -252,11 +248,8 @@ export class AdminController {
    * @returns список продуктов
    */
   @Get('products/')
-  async getProducts(
-    @Query() query: Omit<BasePaginationFilterDto, 'filters'>,
-    @Query('filters', ParseJsonPipe) filters: AdminFiltersDto,
-  ): Promise<Products> {
-    const { page, limit, sort, order } = query;
+  async getProducts(@Query() query: BasePaginationFilterDto): Promise<Products> {
+    const { page, limit, sort, order, filters } = query;
     return this.queryBus.execute(new GetProductsQuery(page, limit, sort, order, filters));
   }
 
@@ -286,6 +279,16 @@ export class AdminController {
   @ApiOperation({ summary: 'Переиндексировать эластик' })
   reIndex() {
     return this.commandBus.execute(new ReIndexSearchCommand());
+  }
+
+  /**
+   * Возвращает текущий процент переиндексации Elasticsearch.
+   * @returns процент и статус задачи
+   */
+  @Get('re-index/progress')
+  @ApiOperation({ summary: 'Прогресс переиндексации эластика' })
+  getReindexProgress(): ReindexProgress {
+    return this.reindexProgressService.getProgress();
   }
 
   /**

@@ -1,6 +1,8 @@
-import { IsOptional, IsInt, Min, IsString, IsIn } from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsOptional, IsInt, Min, IsString, IsIn, IsObject, ValidateNested } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
+import { TransformJsonDto } from '../../../common/transforms/json-string.transformer';
+import { AdminFiltersDto } from './admin-filters.dto';
 
 export class BasePaginationFilterDto {
   @IsOptional()
@@ -30,4 +32,16 @@ export class BasePaginationFilterDto {
   @IsIn(['asc', 'desc'], { message: 'sortDirection must be "asc" or "desc"' })
   @ApiProperty({ example: 'asc', description: 'Тип сортировки' })
   order?: 'asc' | 'desc' = 'asc';
+
+  @IsOptional()
+  @Transform(TransformJsonDto(AdminFiltersDto))
+  @IsObject()
+  @ValidateNested()
+  @Type(() => AdminFiltersDto)
+  @ApiProperty({
+    example: '{"name":"тест"}',
+    description: 'JSON-фильтры списка',
+    required: false,
+  })
+  filters?: AdminFiltersDto;
 }

@@ -1,16 +1,16 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsArray, IsBoolean, IsInt, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { TransformStringToBoolean } from '../../../common/transforms/string-to-boolean.transformer';
 
 export class AdminFiltersDto {
   @IsOptional()
-  @Type(() => Number)
   @IsString()
   @ApiProperty({ example: '67', description: 'id' })
   id?: string;
 
   @IsOptional()
-  @Type(() => Boolean)
+  @Transform(TransformStringToBoolean())
   @IsBoolean()
   @ApiProperty({ example: 'false', description: 'active' })
   active?: boolean;
@@ -22,10 +22,9 @@ export class AdminFiltersDto {
   code?: string;
 
   @IsOptional()
-  @IsArray()
   @IsString()
   @ApiProperty({ example: 'тест', description: 'name' })
-  name?: string[];
+  name?: string;
 
   @IsOptional()
   @IsArray()

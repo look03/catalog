@@ -7,8 +7,6 @@ import { GetSectionPageQuery } from './queries/impl/get-section-page.query';
 import { GetProductPageQuery } from './queries/impl/get-product-page.query';
 import { GetRootSectionsQuery } from './queries/impl/get-root-sections.query';
 import { GetSectionTreeQuery } from './queries/impl/get-section-tree.query';
-import { ParseJsonPipe } from '../../common/pipes/parse-json.pipe';
-import { CatalogFiltersDto } from './dto/catalog-filters.dto';
 import { SearchProducts, SearchSections } from './types/document.types';
 import type { CatalogRootSectionNav } from './queries/handlers/get-root-sections.handler';
 import type { CatalogSectionTreeNode } from './queries/handlers/get-section-tree.handler';
@@ -26,10 +24,7 @@ export class CatalogController {
    */
   @Get('/')
   @ApiOperation({ summary: 'Получить товары или секции' })
-  async getCatalogPage(
-    @Query() query: Omit<CatalogPageQueryDto, 'filter'>,
-    @Query('filter', ParseJsonPipe) filter: CatalogFiltersDto,
-  ): Promise<SearchProducts | SearchSections> {
+  async getCatalogPage(@Query() query: CatalogPageQueryDto): Promise<SearchProducts | SearchSections> {
     const type: string = await this.queryBus.execute(new GetPageByUrlQuery(query.url));
 
     if (type === 'section') {
@@ -38,7 +33,7 @@ export class CatalogController {
           query.url,
           query.page,
           query.limit,
-          filter,
+          query.filter,
           query.sort,
           query.order,
           query.onlyFilter,

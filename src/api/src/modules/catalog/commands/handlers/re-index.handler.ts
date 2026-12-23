@@ -3,16 +3,20 @@ import { DataSource } from 'typeorm';
 import { EventBus } from '@nestjs/cqrs';
 import { ReIndexCommand } from '../impl/re-index.command';
 import { ElasticService } from '../../services/elastic.service';
+import { ReindexProgressService } from '../../services/reindex-progress.service';
 import { InternalServerErrorException } from '@nestjs/common';
 import * as process from 'node:process';
 import { getDetailsErrorUtil } from '../../../../common/utils/error.utils';
 
 @CommandHandler(ReIndexCommand)
 export class ReIndexHandler implements ICommandHandler<ReIndexCommand> {
+  private readonly bulkChunkSize = 50;
+
   constructor(
     private readonly dataSource: DataSource,
     private readonly eventBus: EventBus,
     private readonly elasticService: ElasticService,
+    private readonly reindexProgressService: ReindexProgressService,
   ) {}
 
   /**
@@ -64,15 +68,43 @@ export class ReIndexHandler implements ICommandHandler<ReIndexCommand> {
       const alias: string | undefined = process.env.ELASTIC_ALIAS || undefined;
       const newIndex = `${alias}_${Date.now()}`;
       await this.elasticService.createIndex(newIndex, this.getMapping());
-      const docs = [...command.sections, ...command.products].map((doc) => ({ ...doc }));
-      await this.elasticService.bulk(newIndex, docs);
+      this.reindexProgressService.setPercent(20);
+
+      const docs = [...command.sections, ...command.products].map(
+        (doc) => ({ ...doc }) as Record<string, unknown>,
+      );
+      await this.bulkInChunks(newIndex, docs);
+      this.reindexProgressService.setPercent(90);
+
       await this.elasticService.switchAlias(alias, newIndex);
+      this.reindexProgressService.setPercent(95);
     } catch (error) {
       throw new InternalServerErrorException({
         success: false,
         message: 'Failed to create index elastic',
         details: getDetailsErrorUtil(error),
       });
+    }
+  }
+
+  /**
+   * Записывает документы в индекс пачками и обновляет процент переиндексации.
+   * @param index — имя нового индекса
+   * @param docs — секции и товары для записи
+   */
+  private async bulkInChunks(index: string, docs: Array<Record<string, unknown>>): Promise<void> {
+    if (!docs.length) {
+      this.reindexProgressService.setPercent(90);
+      return;
+    }
+
+    for (let offset = 0; offset < docs.length; offset += this.bulkChunkSize) {
+      const chunk = docs.slice(offset, offset + this.bulkChunkSize);
+      await this.elasticService.bulk(index, chunk);
+
+      const indexedCount = Math.min(docs.length, offset + chunk.length);
+      const bulkPercent = 20 + Math.round((indexedCount / docs.length) * 70);
+      this.reindexProgressService.setPercent(bulkPercent);
     }
   }
 }

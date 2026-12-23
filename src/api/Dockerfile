@@ -1,5 +1,10 @@
 # Используем официальный Node.js образ (LTS)
-FROM node:22-alpine
+FROM node:26.15.1-bookworm-slim
+
+# nest start --watch убивает дерево процессов через ps; в slim-образе его нет
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends procps \
+  && rm -rf /var/lib/apt/lists/*
 
 # Создаем директорию приложения
 WORKDIR /app

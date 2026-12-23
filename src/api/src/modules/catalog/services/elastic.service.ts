@@ -121,11 +121,14 @@ export class ElasticService implements OnModuleInit {
 
   async bulk(index: string, documents: Array<Record<string, unknown>>): Promise<void> {
     try {
-      const body = documents.flatMap((doc) => [{ index: { _index: index, _id: doc.id } }, doc]);
+      const operations = documents.flatMap((doc) => [
+        { index: { _index: index, _id: String(doc.id) } },
+        doc,
+      ]);
 
       await this.client.bulk({
         refresh: true,
-        body,
+        operations,
       });
     } catch (error) {
       throw new InternalServerErrorException({
@@ -147,24 +150,24 @@ export class ElasticService implements OnModuleInit {
       const activeDocs = documents.filter((doc) => doc.active !== false);
       const inactiveDocs = documents.filter((doc) => doc.active === false);
 
-      const updateBody = activeDocs.flatMap((doc) => [
-        { update: { _index: index, _id: doc.id } },
+      const updateOperations = activeDocs.flatMap((doc) => [
+        { update: { _index: index, _id: String(doc.id) } },
         { doc, doc_as_upsert: true },
       ]);
 
-      const deleteBody = inactiveDocs.map((doc) => ({
-        delete: { _index: index, _id: doc.id },
+      const deleteOperations = inactiveDocs.map((doc) => ({
+        delete: { _index: index, _id: String(doc.id) },
       }));
 
-      const bulkBody = [...updateBody, ...deleteBody];
+      const operations = [...updateOperations, ...deleteOperations];
 
-      if (bulkBody.length === 0) {
+      if (operations.length === 0) {
         return;
       }
 
       await this.client.bulk({
         refresh: true,
-        body: bulkBody,
+        operations,
       });
     } catch (error) {
       throw new InternalServerErrorException({

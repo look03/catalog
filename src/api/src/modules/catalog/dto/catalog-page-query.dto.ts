@@ -1,6 +1,18 @@
-import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, Min, IsNotEmpty, IsBoolean } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import {
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  Min,
+  IsNotEmpty,
+  IsBoolean,
+  IsObject,
+  ValidateNested,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { TransformJsonDto } from '../../../common/transforms/json-string.transformer';
+import { CatalogFiltersDto } from './catalog-filters.dto';
 
 export class CatalogPageQueryDto {
   @IsString()
@@ -39,4 +51,16 @@ export class CatalogPageQueryDto {
   @IsBoolean()
   @ApiProperty({ example: 'false', description: 'onlyFilter' })
   onlyFilter?: boolean;
+
+  @IsOptional()
+  @Transform(TransformJsonDto(CatalogFiltersDto))
+  @IsObject()
+  @ValidateNested()
+  @Type(() => CatalogFiltersDto)
+  @ApiProperty({
+    example: '{"priceFrom":200}',
+    description: 'JSON-фильтры каталога',
+    required: false,
+  })
+  filter?: CatalogFiltersDto;
 }
