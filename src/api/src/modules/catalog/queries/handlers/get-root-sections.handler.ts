@@ -4,12 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { GetRootSectionsQuery } from '../impl/get-root-sections.query';
 import { Section } from '../../../admin/entities/section.entity';
-
-export type CatalogRootSectionNav = {
-  id: number;
-  title: string;
-  path: string;
-};
+import type { CatalogRootSectionNav } from '../../types/nav.types';
 
 function sectionPath(row: Section): string {
   const p = row.path?.trim();

@@ -5,7 +5,7 @@ import { CsvImportService } from '../../services/csv-import.service';
 import { ImportProgressService } from '../../services/import-progress.service';
 import { ReIndexSearchCommand } from '../impl/reindex-search.command';
 import { ReindexProgressService } from '../../../catalog/services/reindex-progress.service';
-import type { CsvImportResult } from '../../interfaces/csv-import.interface';
+import type { CsvImportResult } from '../../types/csv-import.types';
 
 @CommandHandler(ImportCsvCommand)
 export class ImportCsvHandler implements ICommandHandler<ImportCsvCommand> {

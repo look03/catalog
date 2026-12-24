@@ -6,7 +6,7 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: 'UiFieldLabel' });
+defineOptions({ name: 'UIFieldLabel' });
 
 withDefaults(
   defineProps<{
@@ -21,10 +21,10 @@ withDefaults(
 .ui-field-label {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #475569;
+  color: $admin-label;
 }
 
 .ui-field-label__required {
-  color: var(--ui-error, #dc2626);
+  color: $admin-error;
 }
 </style>

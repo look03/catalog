@@ -2,15 +2,19 @@ import { defineStore } from 'pinia';
 import type {
   AdminFilters,
   AdminStore,
+  BrandOption,
   CatalogProduct,
   CatalogSection,
+  ImportProgress,
   ProductForm,
   ProductsResponse,
+  SectionOption,
   SectionsResponse,
   Sort,
   TableType,
   SectionForm
 } from '../types';
+import { ADMIN_DEFAULT_PAGE, ADMIN_DEFAULT_PAGE_SIZE } from '~/utils/constants';
 
 export const useAdminStore = defineStore('admin-store', {
   state: (): AdminStore => ({
@@ -18,9 +22,18 @@ export const useAdminStore = defineStore('admin-store', {
     tableProductsHeaders: undefined,
     tableSectionsData: undefined,
     tableSectionsHeaders: undefined,
+    brands: [],
+    sectionOptions: [],
+    reindexing: false,
+    reindexPercent: 0,
+    importProgress: {
+      percent: 0,
+      status: 'idle',
+      stage: 'idle'
+    },
     total: 0,
-    limit: 10,
-    page: 1,
+    limit: ADMIN_DEFAULT_PAGE_SIZE,
+    page: ADMIN_DEFAULT_PAGE,
     order: 'asc',
     sort: 'id',
     tableType: 'products',
@@ -165,6 +178,28 @@ export const useAdminStore = defineStore('admin-store', {
     },
     setDeleting(value: boolean) {
       this.deleting = value;
+    },
+    setBrands(brands: BrandOption[]) {
+      this.brands = brands;
+    },
+    setSectionOptions(sectionOptions: SectionOption[]) {
+      this.sectionOptions = sectionOptions;
+    },
+    setReindexing(value: boolean) {
+      this.reindexing = value;
+    },
+    setReindexPercent(percent: number) {
+      this.reindexPercent = percent;
+    },
+    setImportProgress(progress: ImportProgress) {
+      this.importProgress = progress;
+    },
+    resetImportProgress() {
+      this.importProgress = {
+        percent: 0,
+        status: 'idle',
+        stage: 'idle'
+      };
     },
     resetFormLoading() {
       this.loadingForm = false;

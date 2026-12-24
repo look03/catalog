@@ -17,7 +17,7 @@ import { UpdateSectionCommand } from '../commands/impl/update-section.command';
 import { CreateProductCommand } from '../commands/impl/create-product.command';
 import { UpdateProductCommand } from '../commands/impl/update-product.command';
 import { ImportProgressService } from './import-progress.service';
-import type { CsvImportResult } from '../interfaces/csv-import.interface';
+import type { CsvImportResult } from '../types/csv-import.types';
 
 type CsvRow = Record<string, string>;
 

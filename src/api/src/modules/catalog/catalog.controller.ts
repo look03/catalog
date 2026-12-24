@@ -8,8 +8,7 @@ import { GetProductPageQuery } from './queries/impl/get-product-page.query';
 import { GetRootSectionsQuery } from './queries/impl/get-root-sections.query';
 import { GetSectionTreeQuery } from './queries/impl/get-section-tree.query';
 import { SearchProducts, SearchSections } from './types/document.types';
-import type { CatalogRootSectionNav } from './queries/handlers/get-root-sections.handler';
-import type { CatalogSectionTreeNode } from './queries/handlers/get-section-tree.handler';
+import type { CatalogRootSectionNav, CatalogSectionTreeNode } from './types/nav.types';
 
 @ApiTags('search')
 @Controller('catalog/')

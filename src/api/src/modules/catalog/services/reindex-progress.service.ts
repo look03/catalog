@@ -1,11 +1,5 @@
 import { Injectable } from '@nestjs/common';
-
-export type ReindexProgressStatus = 'idle' | 'running' | 'done' | 'error';
-
-export interface ReindexProgress {
-  percent: number;
-  status: ReindexProgressStatus;
-}
+import type { ReindexProgress, ReindexProgressStatus } from '../types/reindex-progress.types';
 
 @Injectable()
 export class ReindexProgressService {

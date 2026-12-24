@@ -4,7 +4,7 @@ import { User } from '../entities/user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { Role } from '../entities/roles.entity';
-import { ResponseCreateUser, UserByEmail } from '../types/auth.types';
+import { ResponseCreateUser, UserByEmail, UserInfo } from '../types/auth.types';
 
 @Injectable()
 export class UserService {
@@ -57,6 +57,24 @@ export class UserService {
       userId: resUser.id,
       email: resUser.email,
     };
+  }
+
+  /**
+   * Возвращает email пользователя по id.
+   * @param userId — id пользователя
+   * @returns email или null, если пользователь не найден
+   */
+  async findById(userId: string): Promise<UserInfo | null> {
+    const user = await this.repo.findOne({
+      where: { id: userId },
+      select: ['id', 'email'],
+    });
+
+    if (!user) {
+      return null;
+    }
+
+    return { email: user.email };
   }
 
   /**

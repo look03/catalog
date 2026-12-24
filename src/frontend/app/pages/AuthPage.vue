@@ -1,27 +1,36 @@
 <template>
   <div class="auth-page">
-    <div class="auth-card">
-      <div class="auth-card__tabs">
-        <button
-          type="button"
-          class="auth-card__tab"
-          :class="{ 'auth-card__tab--active': tab === 'login' }"
-          @click="tab = 'login'"
-        >
-          {{ $t('auth.signIn') }}
-        </button>
-        <button
-          type="button"
-          class="auth-card__tab"
-          :class="{ 'auth-card__tab--active': tab === 'register' }"
-          @click="tab = 'register'"
-        >
-          {{ $t('auth.register') }}
-        </button>
-      </div>
-      <div class="auth-card__content">
-        <WgAuth v-if="tab === 'login'" />
-        <WgRegister v-if="tab === 'register'" />
+    <div class="auth-page__body">
+      <h1 class="auth-page__title">{{ tab === 'login' ? $t('auth.signIn') : $t('register.register') }}</h1>
+      <p class="auth-page__lead">
+        {{ tab === 'login' ? $t('auth.leadLogin') : $t('auth.leadRegister') }}
+      </p>
+
+      <div class="auth-page__panel">
+        <div class="auth-page__tabs" role="tablist">
+          <button
+            type="button"
+            class="auth-page__tab"
+            :class="{ 'auth-page__tab--active': tab === 'login' }"
+            role="tab"
+            :aria-selected="tab === 'login'"
+            @click="tab = 'login'"
+          >
+            {{ $t('auth.signIn') }}
+          </button>
+          <button
+            type="button"
+            class="auth-page__tab"
+            :class="{ 'auth-page__tab--active': tab === 'register' }"
+            role="tab"
+            :aria-selected="tab === 'register'"
+            @click="tab = 'register'"
+          >
+            {{ $t('register.register') }}
+          </button>
+        </div>
+        <AuthWgAuth v-if="tab === 'login'" />
+        <AuthWgRegister v-if="tab === 'register'" />
       </div>
     </div>
   </div>
@@ -33,124 +42,75 @@ const tab = ref<'login' | 'register'>('login');
 
 <style scoped lang="scss">
 .auth-page {
-  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
-  background: #f8fafc;
-}
-
-.auth-card {
-  width: 100%;
-  max-width: 420px;
-  background: #fff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-  overflow: hidden;
-}
-
-.auth-card__tabs {
-  display: flex;
-  border-bottom: 1px solid #e2e8f0;
-  background: #fff;
-}
-
-.auth-card__tab {
   flex: 1;
-  padding: 1rem 1.25rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: #64748b;
-  background: #fff;
-  border: none;
+  padding: 28px var(--store-pad) 48px;
+}
+
+.auth-page__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.auth-page__title {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.auth-page__lead {
+  margin: 0 0 12px;
+  color: $store-muted;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.auth-page__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px;
+  background: $store-surface;
+}
+
+.auth-page__tabs {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid $store-line;
+}
+
+.auth-page__tab {
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: $store-muted;
+  font: 700 14px/1 var(--store-font);
   cursor: pointer;
-  transition:
-    color 0.2s ease,
-    background 0.2s ease;
-
-  &:hover:not(.auth-card__tab--active) {
-    color: #334155;
-    background: #f1f5f9;
-  }
-
-  &--active {
-    color: #f8fafc;
-    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-
-    &:hover {
-      color: #f8fafc;
-      background: linear-gradient(135deg, #273548 0%, #475569 100%);
-    }
-  }
 }
 
-.auth-card__content {
-  padding: 1.75rem 1.5rem;
+.auth-page__tab--active {
+  color: $store-ink;
+  border-bottom-color: $store-ink;
 }
 
-.auth-card__content :deep(.wg-auth),
-.auth-card__content :deep(.wg-register) {
-  h2 {
-    margin: 0 0 1.25rem;
-    font-size: 1.125rem;
-    font-weight: 700;
-    color: #334155;
-    letter-spacing: 0.02em;
+@media (max-width: 959px) {
+  .auth-page {
+    padding: 16px;
   }
 
-  label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #475569;
+  .auth-page__title {
+    font-size: 32px;
   }
 
-  input {
-    padding: 0.65rem 0.75rem;
-    font-size: 0.9375rem;
-    color: #334155;
-    background: #fff;
-    border-radius: 6px;
-    outline: none;
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
-
-    &::placeholder {
-      color: #94a3b8;
-    }
-
-    &:hover {
-      border-color: #cbd5e1;
-    }
-
-    &:focus {
-      border-color: #334155;
-      box-shadow: 0 0 0 2px rgba(51, 65, 85, 0.12);
-    }
-  }
-
-  button[type='submit'] {
-    margin-top: 0.5rem;
-    padding: 0.65rem 1.25rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: #f8fafc;
-    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-    transition:
-      opacity 0.2s ease,
-      box-shadow 0.2s ease;
-
-    &:hover {
-      opacity: 0.92;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
-    }
+  .auth-page__panel {
+    padding: 20px 16px;
   }
 }
 </style>

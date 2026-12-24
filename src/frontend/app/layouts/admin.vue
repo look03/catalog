@@ -6,7 +6,7 @@
         <span class="admin-layout__brand-text"> {{ $t('panel.admin') }}</span>
       </NuxtLink>
       <div class="admin-layout__toolbar">
-        <UiButton
+        <UIButton
           color="neutral"
           variant="outline"
           type="button"
@@ -17,7 +17,7 @@
           <span v-if="appStore.user.email" class="admin-layout__email">
             {{ appStore.user.email }}
           </span>
-          <LazyUiButton :name="$t('auth.logout')" @click="logoutAction" />
+          <LazyUIButton :name="$t('auth.logout')" @click="logoutAction" />
         </div>
       </div>
     </header>
@@ -52,9 +52,9 @@ const logoutAction = async () => {
     justify-content: space-between;
     gap: 1rem;
     padding: 0.75rem 1.5rem;
-    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-    color: #f8fafc;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    background: linear-gradient(135deg, $admin-text-strong 0%, $admin-text 100%);
+    color: $admin-bg;
+    box-shadow: 0 1px 3px $color-black-alpha-15;
   }
 
   &__brand {
@@ -68,7 +68,7 @@ const logoutAction = async () => {
     letter-spacing: 0.02em;
 
     &:hover {
-      color: #cbd5e1;
+      color: $admin-border-strong;
     }
   }
 
@@ -102,8 +102,8 @@ const logoutAction = async () => {
     padding: 0.35rem 0.75rem;
     font-size: 0.875rem;
     font-weight: 500;
-    color: #f1f5f9;
-    background-color: rgba(255, 255, 255, 0.12);
+    color: $admin-hover;
+    background-color: $color-white-alpha-12;
     border-radius: 6px;
   }
 
@@ -115,9 +115,9 @@ const logoutAction = async () => {
   &__footer {
     margin-top: auto;
     padding: 1rem 1.5rem;
-    background-color: #f1f5f9;
-    border-top: 1px solid #e2e8f0;
-    color: #64748b;
+    background-color: $admin-hover;
+    border-top: 1px solid $admin-border;
+    color: $admin-muted;
     font-size: 0.875rem;
   }
 
@@ -139,7 +139,7 @@ const logoutAction = async () => {
     text-decoration: none;
 
     &:hover {
-      color: #334155;
+      color: $admin-text;
       text-decoration: underline;
     }
   }

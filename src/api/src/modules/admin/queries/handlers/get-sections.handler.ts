@@ -6,9 +6,9 @@ import { Repository } from 'typeorm';
 import { InternalServerErrorException, Logger } from '@nestjs/common';
 import { formatDate } from '../../../../common/utils/date-format.util';
 import { BasePaginationFilterHandler } from './base-pagination-filter.handler';
-import { CatalogSection, SectionHeaders, Sections } from '../../interfaces/section.interfaces';
+import { CatalogSection, SectionHeaders, Sections } from '../../types/section.types';
 import { getDetailsErrorUtil } from '../../../../common/utils/error.utils';
-import { AdminFilters } from '../../interfaces/products-and-sections.interfaces';
+import { AdminFilters } from '../../types/products-and-sections.types';
 
 @QueryHandler(GetSectionsQuery)
 export class GetSectionsHandler

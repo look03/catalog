@@ -1,6 +1,6 @@
 <template>
   <div class="ui-input" :class="{ 'ui-input--error': error }">
-    <UiFieldLabel v-if="label" :label="label" :required="required" />
+    <UIFieldLabel v-if="label" :label="label" :required="required" />
     <UInput
       v-bind="$attrs"
       :model-value="modelValue"
@@ -13,7 +13,7 @@
           v-if="modelValue !== undefined && modelValue !== null && modelValue !== ''"
           class="ui-input__trailing"
         >
-          <button type="button" class="ui-input__clear" aria-label="Очистить" @click="clear">
+          <button type="button" class="ui-input__clear" :aria-label="$t('input.clear')" @click="clear">
             <span class="ui-input__clear-icon" aria-hidden="true">×</span>
           </button>
         </span>
@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: 'UiInput', inheritAttrs: false });
+defineOptions({ name: 'UIInput', inheritAttrs: false });
 
 withDefaults(
   defineProps<{
@@ -59,8 +59,8 @@ const clear = () => {
   flex-direction: column;
 
   &--error :deep(input) {
-    border-color: var(--ui-error, #dc2626);
-    outline-color: var(--ui-error, #dc2626);
+    border-color: $admin-error;
+    outline-color: $admin-error;
   }
 
   &__input {
@@ -84,7 +84,7 @@ const clear = () => {
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #94a3b8;
+    color: $admin-placeholder;
     cursor: pointer;
     transition:
       color 0.2s ease,
@@ -92,8 +92,8 @@ const clear = () => {
   }
 
   &__clear:hover {
-    color: #64748b;
-    background: #f1f5f9;
+    color: $admin-muted;
+    background: $admin-hover;
   }
 
   &__clear-icon {
@@ -105,7 +105,7 @@ const clear = () => {
     margin: 4px 4px 0;
     font-size: 12px;
     line-height: 16px;
-    color: var(--ui-error, #dc2626);
+    color: $admin-error;
   }
 }
 

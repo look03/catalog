@@ -5,7 +5,7 @@ import { InternalServerErrorException, Logger } from '@nestjs/common';
 import { getDetailsErrorUtil } from '../../../../common/utils/error.utils';
 import { GetUserDataQuery } from '../impl/get-user-data.query';
 import { User } from '../../../auth/entities/user.entity';
-import { UserInfo } from '../../interfaces/user.interface';
+import { UserInfo } from '../../types/user.types';
 
 @QueryHandler(GetUserDataQuery)
 export class GetUserDataHandler implements IQueryHandler<GetUserDataQuery> {

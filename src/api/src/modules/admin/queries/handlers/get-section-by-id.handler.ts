@@ -5,7 +5,7 @@ import { InternalServerErrorException, Logger } from '@nestjs/common';
 import { getDetailsErrorUtil } from '../../../../common/utils/error.utils';
 import { Section } from '../../entities/section.entity';
 import { GetSectionByIdQuery } from '../impl/get-section-by-id.query';
-import { EditSection } from '../../interfaces/section.interfaces';
+import { EditSection } from '../../types/section.types';
 
 @QueryHandler(GetSectionByIdQuery)
 export class GetSectionByIdHandler implements IQueryHandler<GetSectionByIdQuery> {

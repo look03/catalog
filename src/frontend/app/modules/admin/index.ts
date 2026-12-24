@@ -16,6 +16,11 @@ export default defineNuxtModule({
       global: true,
       pathPrefix: false
     });
+    addComponentsDir({
+      path: resolve('./components'),
+      global: true,
+      pathPrefix: false
+    });
 
     (nuxt.hook as any)('i18n:registerModule', (register: any) => {
       register({

@@ -1,3 +1,5 @@
+import svgLoader from 'vite-svg-loader';
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-01-17',
   devtools: { enabled: false },
@@ -5,7 +7,19 @@ export default defineNuxtConfig({
   devServer: {
     port: 3002
   },
-  css: ['~/assets/styles/ui.css', '~/assets/styles/main.scss'],
+  css: ['~/assets/styles/ui.css', '~/assets/styles/main.scss', '~/assets/styles/storefront.scss'],
+  app: {
+    head: {
+      link: [
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=Onest:wght@400;700&display=swap'
+        }
+      ]
+    }
+  },
   ssr: false,
   typescript: {
     typeCheck: true
@@ -37,7 +51,7 @@ export default defineNuxtConfig({
     '@nuxt/ui',
     '~/modules/auth',
     '~/modules/admin',
-    '~/modules/catalog'
+    '~/modules/public'
   ],
   ui: {
     prefix: 'U',
@@ -52,6 +66,11 @@ export default defineNuxtConfig({
     locales: ['ru']
   },
   vite: {
+    plugins: [
+      svgLoader({
+        defaultImport: 'component'
+      })
+    ],
     css: {
       preprocessorOptions: {
         scss: {

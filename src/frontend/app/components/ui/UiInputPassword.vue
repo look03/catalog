@@ -1,6 +1,6 @@
 <template>
   <div class="ui-input-password" :class="{ 'ui-input-password--error': error }">
-    <UiFieldLabel v-if="label" :label="label" :required="required" />
+    <UIFieldLabel v-if="label" :label="label" :required="required" />
     <UInput
       v-bind="inputAttrs"
       :type="showPassword ? 'text' : 'password'"
@@ -16,7 +16,7 @@
             variant="link"
             size="xs"
             :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-            :aria-label="showPassword ? 'Скрыть пароль' : 'Показать пароль'"
+            :aria-label="showPassword ? $t('input.hidePassword') : $t('input.showPassword')"
             @click="showPassword = !showPassword"
           />
         </span>
@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: 'UiInputPassword', inheritAttrs: false });
+defineOptions({ name: 'UIInputPassword', inheritAttrs: false });
 
 const props = withDefaults(
   defineProps<{
@@ -78,15 +78,15 @@ const inputListeners = computed(() => ({
   }
 
   &--error :deep(input) {
-    border-color: var(--ui-error, #dc2626);
-    outline-color: var(--ui-error, #dc2626);
+    border-color: $admin-error;
+    outline-color: $admin-error;
   }
 
   &__error {
     margin: 4px 4px 0;
     font-size: 12px;
     line-height: 16px;
-    color: var(--ui-error, #dc2626);
+    color: $admin-error;
   }
 }
 

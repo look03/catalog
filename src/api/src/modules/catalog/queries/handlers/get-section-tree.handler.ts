@@ -4,13 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { GetSectionTreeQuery } from '../impl/get-section-tree.query';
 import { Section } from '../../../admin/entities/section.entity';
-
-export type CatalogSectionTreeNode = {
-  id: number;
-  title: string;
-  path: string;
-  children: CatalogSectionTreeNode[];
-};
+import type { CatalogSectionTreeNode } from '../../types/nav.types';
 
 type FlatNav = {
   id: number;

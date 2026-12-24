@@ -99,6 +99,11 @@ export type AdminStore = {
   tableProductsHeaders: ProductHeaders | undefined;
   tableSectionsData: CatalogSection[] | undefined;
   tableSectionsHeaders: SectionHeaders | undefined;
+  brands: BrandOption[];
+  sectionOptions: SectionOption[];
+  reindexing: boolean;
+  reindexPercent: number;
+  importProgress: ImportProgress;
   total: number;
   limit: number;
   page: number;
@@ -139,4 +144,29 @@ export type SectionOption = {
   id: number;
   name: string;
   parentSectionId?: number | null;
+};
+
+export type SectionTreeItem = {
+  id: number;
+  name: string;
+  title?: string;
+  parentSectionId?: number | null;
+};
+
+export type ExistingUploadItem = { id: number; url: string };
+
+export type ReindexProgress = {
+  percent: number;
+  status: 'idle' | 'running' | 'done' | 'error';
+};
+
+export type ImportProgress = {
+  percent: number;
+  status: 'idle' | 'running' | 'done' | 'error';
+  stage: 'idle' | 'importing' | 'reindexing';
+};
+
+export type CsvImportResult = {
+  sections: number;
+  products: number;
 };

@@ -5,7 +5,7 @@ import { InternalServerErrorException, Logger } from '@nestjs/common';
 import { getDetailsErrorUtil } from '../../../../common/utils/error.utils';
 import { GetBrandsQuery } from '../impl/get-brands.query';
 import { Brand } from '../../entities/brand.entity';
-import { BrandProduct } from '../../interfaces/brand.interface';
+import { BrandProduct } from '../../types/brand.types';
 
 @QueryHandler(GetBrandsQuery)
 export class GetBrandsHandler implements IQueryHandler<GetBrandsQuery> {

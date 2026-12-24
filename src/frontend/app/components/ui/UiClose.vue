@@ -1,25 +1,55 @@
 <template>
-  <button type="button" class="ui-close" @click="$emit('click', $event)">
-    <span class="admin-delete-modal__close-icon" aria-hidden="true">×</span>
+  <button
+    type="button"
+    class="ui-close"
+    :class="{ 'ui-close--absolute': absolute }"
+    :aria-label="label"
+    :style="sizeStyle"
+    @click="$emit('click', $event)"
+  >
+    <CloseIcon class="ui-close__icon" aria-hidden="true" />
   </button>
 </template>
 
 <script setup lang="ts">
+import CloseIcon from '~/assets/images/close.svg?component';
+
 defineOptions({
-  name: 'UiClose'
+  name: 'UIClose'
 });
+
+const props = withDefaults(
+  defineProps<{
+    label?: string;
+    absolute?: boolean;
+    size?: number | string;
+  }>(),
+  {
+    label: undefined,
+    absolute: false,
+    size: undefined
+  }
+);
 
 defineEmits<{
   click: [event: MouseEvent];
 }>();
+
+const sizeStyle = computed(() => {
+  if (props.size == null || props.size === '') {
+    return undefined;
+  }
+  const value = typeof props.size === 'number' ? `${props.size}px` : props.size;
+  return {
+    width: value,
+    height: value
+  };
+});
 </script>
 
 <style scoped lang="scss">
 .ui-close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 2rem;
@@ -27,7 +57,7 @@ defineEmits<{
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--ui-text-muted, #64748b);
+  color: $admin-muted;
   cursor: pointer;
   border-radius: 6px;
   transition:
@@ -35,8 +65,20 @@ defineEmits<{
     background-color 0.15s ease;
 
   &:hover {
-    color: var(--ui-text, #334155);
-    background-color: var(--ui-bg-elevated, #f1f5f9);
+    color: $admin-text;
+    background-color: $admin-hover;
   }
+}
+
+.ui-close--absolute {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+}
+
+.ui-close__icon {
+  display: block;
+  width: 16px;
+  height: 16px;
 }
 </style>

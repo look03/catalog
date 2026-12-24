@@ -1,13 +1,9 @@
 import { Injectable } from '@nestjs/common';
-
-export type ImportProgressStatus = 'idle' | 'running' | 'done' | 'error';
-export type ImportProgressStage = 'idle' | 'importing' | 'reindexing';
-
-export interface ImportProgress {
-  percent: number;
-  status: ImportProgressStatus;
-  stage: ImportProgressStage;
-}
+import type {
+  ImportProgress,
+  ImportProgressStage,
+  ImportProgressStatus,
+} from '../types/import-progress.types';
 
 @Injectable()
 export class ImportProgressService {

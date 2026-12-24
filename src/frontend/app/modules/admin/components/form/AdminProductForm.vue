@@ -1,7 +1,7 @@
 <template>
   <form class="admin-form admin-form--product" @submit.prevent="onSubmit">
-    <UiCheckbox v-if="editIdItem" v-model="productForm.active" :label="$t('formProduct.active')" />
-    <UiInput
+    <AdminCheckbox v-if="editIdItem" v-model="productForm.active" :label="$t('formProduct.active')" />
+    <UIInput
       :model-value="productForm.title"
       :label="$t('formProduct.nameProduct')"
       required
@@ -10,7 +10,7 @@
       :error="titleError"
       @update:model-value="onTitleUpdate"
     />
-    <UiInput
+    <UIInput
       type="number"
       :model-value="priceInputValue"
       :label="$t('formProduct.price')"
@@ -21,7 +21,7 @@
       :error="priceError"
       @update:model-value="onPriceUpdate"
     />
-    <UiSectionTreeSelect
+    <AdminSectionTreeSelect
       v-model="productForm.section_ids"
       :label="$t('formProduct.sections')"
       required
@@ -32,7 +32,7 @@
       :error="sectionsError"
     />
     <div class="admin-form__row">
-      <UiInput
+      <UIInput
         v-model="productForm.color"
         :label="$t('formProduct.color')"
         :placeholder="$t('formProduct.colorPlaceholder')"
@@ -40,7 +40,7 @@
         maxlength="7"
       />
       <div class="admin-form__brand-wrap">
-        <UiSelect
+        <AdminSelect
           v-model="productForm.brand_id"
           :label="$t('formProduct.brand')"
           :items="props.brandItems"
@@ -51,14 +51,14 @@
         />
       </div>
     </div>
-    <UiTextarea
+    <AdminTextarea
       v-model="productForm.preview_text"
       :label="$t('formProduct.previewText')"
       :placeholder="$t('formProduct.previewPlaceholder')"
       :rows="3"
       size="md"
     />
-    <UiFileUpload
+    <AdminFileUpload
       v-model="files"
       :label="$t('formProduct.images')"
       required
@@ -72,20 +72,15 @@
 </template>
 
 <script setup lang="ts">
-import { useAdminStore } from '../../stores/adminStore';
-import type { ProductForm } from '~/modules/admin/types';
+import { useAdminStore } from '~/modules/admin/stores/adminStore';
+import type { BrandOption, ExistingUploadItem, ProductForm, SectionTreeItem } from '~/modules/admin/types';
 
-export type SectionTreeItem = {
-  id: number;
-  name: string;
-  title?: string;
-  parentSectionId?: number | null;
-};
+const MIN_TITLE_LENGTH = 3;
 
 const props = withDefaults(
   defineProps<{
     sectionItems?: SectionTreeItem[];
-    brandItems?: { id: number; name: string }[];
+    brandItems?: BrandOption[];
   }>(),
   { sectionItems: () => [], brandItems: () => [] }
 );
@@ -101,7 +96,6 @@ const adminStore = useAdminStore();
 const { productForm, editIdItem } = storeToRefs(adminStore);
 
 const submitted = ref(false);
-const MIN_TITLE_LENGTH = 3;
 
 const files = ref<File[] | File | null>(null);
 const removedImageIds = ref<number[]>([]);
@@ -209,7 +203,7 @@ const imageUrl = (path: string) => {
   return `${apiBase}/${normalizedPath}`;
 };
 
-const existingUploadItems = computed(() =>
+const existingUploadItems = computed<ExistingUploadItem[]>(() =>
   displayedImages.value.map((img) => ({ id: img.id, url: imageUrl(img.path) }))
 );
 

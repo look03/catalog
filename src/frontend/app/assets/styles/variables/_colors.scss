@@ -1,8 +1,63 @@
-$local-colors-white-1: #fff;
-$local-colors-white-2: #eee;
-$local-colors-white-alpha-1: rgba(#fff, 0.1);
+// Shared
+$color-white: #ffffff;
+$color-black: #000000;
+$color-white-soft: #f2f4f7;
+$color-grey-legacy: #746f6f;
+$color-white-legacy: #eeeeee;
+$color-white-alpha-10: rgba($color-white, 0.1);
+$color-white-alpha-12: rgba($color-white, 0.12);
+$color-white-alpha-45: rgb(255 255 255 / 45%);
+$color-white-alpha-92: rgb(255 255 255 / 92%);
+$color-black-alpha-04: rgba($color-black, 0.04);
+$color-black-alpha-05: rgba($color-black, 0.05);
+$color-black-alpha-06: rgba($color-black, 0.06);
+$color-black-alpha-10: rgba($color-black, 0.1);
+$color-black-alpha-12: rgba($color-black, 0.12);
+$color-black-alpha-15: rgba($color-black, 0.15);
+$color-black-alpha-50: rgba($color-black, 0.5);
+$color-black-alpha-60: rgba($color-black, 0.6);
 
-$local-colors-grey-1: #746f6f;
+// Storefront
+$store-bg: #f7f8fa;
+$store-surface: #ffffff;
+$store-ink: #141414;
+$store-muted: #667085;
+$store-line: #e4e7ec;
+$store-accent: #1f4e79;
+$store-accent-soft: #e7eef4;
+$store-footer: #141414;
+$store-footer-muted: #98a2b3;
+$store-dot: #d0d5dd;
+$store-hero-fallback: #cfcfcf;
+$store-hero-lead: #f2f4f7;
+$store-overlay: rgba(20, 20, 20, 0.4);
+$store-hero-overlay: rgba(20, 20, 20, 0.42);
+$store-shadow: rgba(20, 20, 20, 0.08);
+$store-shadow-strong: rgba(20, 20, 20, 0.12);
 
-
-
+// Admin and auth
+$admin-bg: #f8fafc;
+$admin-surface: #ffffff;
+$admin-text: #334155;
+$admin-text-strong: #1e293b;
+$admin-muted: #64748b;
+$admin-label: #475569;
+$admin-placeholder: #94a3b8;
+$admin-border: #e2e8f0;
+$admin-border-strong: #cbd5e1;
+$admin-hover: #f1f5f9;
+$admin-header-hover: #273548;
+$admin-primary: #0070f3;
+$admin-primary-hover: #005bb5;
+$admin-primary-alt: #3b82f6;
+$admin-success: #22c55e;
+$admin-error: #dc2626;
+$admin-error-soft: rgba(220, 38, 38, 0.9);
+$admin-danger-bg: #fef2f2;
+$admin-danger-border: #fecaca;
+$admin-spinner: #0f766e;
+$admin-spinner-track: rgb(15 118 110 / 22%);
+$admin-table-head: #f4f6f8;
+$admin-loader-shadow: rgb(15 23 42 / 12%);
+$admin-focus-ring: rgba(51, 65, 85, 0.12);
+$admin-select-ring: rgba(148, 163, 184, 0.2);

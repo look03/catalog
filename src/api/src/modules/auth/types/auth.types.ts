@@ -9,6 +9,10 @@ export interface ResponseCreateUser {
   email: string;
 }
 
+export interface UserInfo {
+  email: string;
+}
+
 export type UserByEmail = ResponseCreateUser & {
   roles: string[];
   passwordHash: string;

@@ -1,7 +1,18 @@
 export default {
+  email: 'Email',
+  password: 'Пароль',
+  register: {
+    register: 'Регистрация',
+    confirmPassword: 'Подтвердите пароль',
+    toRegister: 'Зарегистрироваться'
+  },
   auth: {
     login: 'Войти',
     signIn: 'Вход',
+    leadLogin: 'Введите email и пароль, чтобы продолжить.',
+    leadRegister: 'Создайте профиль с email и паролем.',
+    showPassword: 'Показать пароль',
+    hidePassword: 'Скрыть пароль',
     logout: 'Выйти из профиля',
     wrongCredentials: 'Неправильный логин или пароль',
     emailRequired: 'Введите email',

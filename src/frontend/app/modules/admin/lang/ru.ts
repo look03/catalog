@@ -23,7 +23,8 @@ export default {
   },
   modal: {
     cancel: 'Отменить',
-    delete: 'Удалить'
+    delete: 'Удалить',
+    close: 'Закрыть'
   },
   importCsv: {
     title: 'Загрузить контент',
@@ -69,7 +70,11 @@ export default {
     search: 'Найти',
     table: 'Таблица',
     active: 'Активность',
-    placeholderActive: 'Все'
+    placeholderActive: 'Все',
+    products: 'Продукты',
+    sections: 'Разделы',
+    activeYes: 'Активные',
+    activeNo: 'Неактивные'
   },
   formSection: {
     editSection: 'Редактировать раздел',
@@ -83,6 +88,28 @@ export default {
     buttonCancel: 'Отмена',
     buttonAddSection: 'Создать раздел',
     buttonUpdateSection: 'Обновить раздел'
+  },
+  fileUpload: {
+    imageAlt: 'Изображение {id}',
+    formats: 'Форматы:',
+    bytes: '{size} Б',
+    kilobytes: '{size} КБ',
+    megabytes: '{size} МБ'
+  },
+  sectionTree: {
+    done: 'Готово',
+    placeholder: 'Выберите раздел',
+    noParent: '— Без родителя'
+  },
+  pagination: {
+    empty: 'Ничего не найдено',
+    perPage: 'На странице:',
+    summary: 'Записей на странице {count} из {total}'
+  },
+  input: {
+    clear: 'Очистить',
+    showPassword: 'Показать пароль',
+    hidePassword: 'Скрыть пароль'
   },
   formProduct: {
     editProduct: 'Редактировать товар',

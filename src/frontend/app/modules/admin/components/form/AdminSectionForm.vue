@@ -1,7 +1,7 @@
 <template>
   <form class="admin-form admin-form--section" @submit.prevent="onSubmit">
-    <UiCheckbox v-if="editIdItem" v-model="sectionForm.active" :label="$t('formSection.active')" />
-    <UiInput
+    <AdminCheckbox v-if="editIdItem" v-model="sectionForm.active" :label="$t('formSection.active')" />
+    <UIInput
       :model-value="sectionForm.sectionName"
       :label="$t('formSection.nameSection')"
       required
@@ -10,7 +10,7 @@
       :error="sectionNameError"
       @update:model-value="onSectionNameUpdate"
     />
-    <UiSectionTreeSelect
+    <AdminSectionTreeSelect
       v-model="parentSectionIdModel"
       :label="$t('formSection.parentSection')"
       :items="props.sectionItems"
@@ -21,15 +21,10 @@
 </template>
 
 <script setup lang="ts">
-import { useAdminStore } from '../../stores/adminStore';
-import type { SectionForm } from '~/modules/admin/types';
+import { useAdminStore } from '~/modules/admin/stores/adminStore';
+import type { SectionForm, SectionTreeItem } from '~/modules/admin/types';
 
-export type SectionTreeItem = {
-  id: number;
-  name: string;
-  title?: string;
-  parentSectionId?: number | null;
-};
+const MIN_SECTION_NAME_LENGTH = 3;
 
 const props = withDefaults(
   defineProps<{
@@ -48,7 +43,6 @@ const adminStore = useAdminStore();
 const { sectionForm, editIdItem } = storeToRefs(adminStore);
 
 const submitted = ref(false);
-const MIN_SECTION_NAME_LENGTH = 3;
 
 const sectionNameError = computed(() => {
   const name = sectionForm.value.sectionName ?? '';

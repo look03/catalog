@@ -1,13 +1,13 @@
 <template>
   <div class="admin-form__actions">
-    <UiButton
+    <UIButton
       type="button"
       color="primary"
       :name="submitLabel"
       :loading="loading"
       @click="emits('submit')"
     />
-    <UiButton
+    <UIButton
       color="neutral"
       variant="outline"
       :name="cancelLabel"

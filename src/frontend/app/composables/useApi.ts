@@ -1,5 +1,6 @@
 import type { ApiOptions, ApiResponse, Tokens } from '~/types';
 import { useAuthModule } from '~/modules/auth/global';
+import { StatusCodes } from 'http-status-codes';
 
 const DEFAULT_API_OPTIONS: ApiOptions = {
   auth: true,
@@ -45,7 +46,7 @@ export const refreshToken = async (): Promise<void> => {
 
     auth.setToken(response.data.accessToken);
   } catch (err: unknown) {
-    if ((err as { statusCode?: number })?.statusCode === 401) {
+    if ((err as { statusCode?: number })?.statusCode === StatusCodes.UNAUTHORIZED) {
       auth.clearUserInfo();
     }
     throw err;
@@ -69,26 +70,28 @@ const handleApiError = async <T>(
   const status = e?.statusCode ?? e?.response?.status;
   const body = e?.data ?? e?.response?.data;
 
-  if (status === 401 && retryCount > 0) {
+  if (status === StatusCodes.UNAUTHORIZED && retryCount > 0) {
     try {
       await refreshToken();
       return await retry();
-    } catch {
+    } catch (refreshError) {
+      logError('USE_API', 'REFRESH_RETRY', refreshError);
       auth.clearUserInfo();
       await redirectToAuth();
       return undefined as T;
     }
   }
 
-  if (status === 403) {
+  if (status === StatusCodes.FORBIDDEN) {
     const message = (body as { message?: string })?.message ?? e?.response?.message ?? 'Forbidden';
     showError({
-      status: 403,
-      statusText: message
+      status: StatusCodes.FORBIDDEN,
+      statusText: message,
+      fatal: true
     });
   }
 
-  if (status !== 404 && status !== 409) {
+  if (status !== StatusCodes.NOT_FOUND && status !== StatusCodes.CONFLICT) {
     useAppStore().setToastError('auth.serverError');
   }
 
@@ -133,9 +136,14 @@ const request = async <T>(
   } catch (error: unknown) {
     if (retryCount <= 0 || !apiOptions.auth) {
       const status = (error as FetchError)?.statusCode ?? (error as FetchError)?.response?.status;
-      if (status !== 404 && status !== 409 && status !== 401) {
+      if (
+        status !== StatusCodes.NOT_FOUND &&
+        status !== StatusCodes.CONFLICT &&
+        status !== StatusCodes.UNAUTHORIZED
+      ) {
         useAppStore().setToastError('auth.serverError');
       }
+      logError('USE_API', String(error));
       throw error;
     }
 

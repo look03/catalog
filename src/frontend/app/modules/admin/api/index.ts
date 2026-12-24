@@ -1,7 +1,11 @@
+import { promiseTimeout } from '@vueuse/core';
 import type {
   BrandOption,
+  CsvImportResult,
+  ImportProgress,
   ProductForm,
   ProductsResponse,
+  ReindexProgress,
   SectionForm,
   SectionOption,
   SectionsResponse
@@ -11,6 +15,10 @@ import type { User } from '~/types';
 import { isNotEmptyObject } from '~/utils/object.operations';
 import { useApi } from '~/composables/useApi';
 import { useAuthModule } from '~/modules/auth/global';
+import { StatusCodes } from 'http-status-codes';
+import { PERCENT_MAX } from '~/utils/constants';
+
+const DELETE_OVERLAY_MIN_MS = 400;
 
 export async function getListProducts(adminStore: ReturnType<typeof useAdminStore>): Promise<void> {
   try {
@@ -85,10 +93,9 @@ export async function deleteProduct(
     );
 
     adminStore.setProductsData(response);
-  } catch (error) {
-    logError('ADMIN_GET_LIST_SECTIONS', 'GET', error);
-  } finally {
     appStore.setToastSuccess('toast.productDeleted');
+  } catch (error) {
+    logError('ADMIN_DELETE_PRODUCT', 'DELETE', error);
   }
 }
 
@@ -112,14 +119,11 @@ export async function deleteSection(
     );
 
     adminStore.setSectionsData(response);
-  } catch (error) {
-    logError('ADMIN_GET_LIST_SECTIONS', 'GET', error);
-  } finally {
     appStore.setToastSuccess('toast.sectionDeleted');
+  } catch (error) {
+    logError('ADMIN_DELETE_SECTION', 'DELETE', error);
   }
 }
-
-const DELETE_OVERLAY_MIN_MS = 400;
 
 async function withDeletingOverlay(
   adminStore: ReturnType<typeof useAdminStore>,
@@ -132,7 +136,7 @@ async function withDeletingOverlay(
   } finally {
     const remaining = DELETE_OVERLAY_MIN_MS - (Date.now() - startedAt);
     if (remaining > 0) {
-      await new Promise((resolve) => setTimeout(resolve, remaining));
+      await promiseTimeout(remaining);
     }
     adminStore.setDeleting(false);
   }
@@ -201,33 +205,54 @@ export async function deleteRows(ids: number[]): Promise<void> {
   });
 }
 
-export type ReindexProgress = {
-  percent: number;
-  status: 'idle' | 'running' | 'done' | 'error';
-};
-
 export async function reIndexElastic(): Promise<void> {
-  await useApi.post('/admin/re-index/', {}, {}, {}, { auth: true });
+  const adminStore = useAdminStore();
+  adminStore.setReindexing(true);
+  adminStore.setReindexPercent(0);
+  try {
+    await useApi.post('/admin/re-index/', {}, {}, {}, { auth: true });
+    adminStore.setReindexPercent(PERCENT_MAX);
+  } catch (error) {
+    logError('ADMIN_REINDEX', 'POST', error);
+  } finally {
+    adminStore.setReindexing(false);
+  }
 }
 
-export async function getReindexProgress(): Promise<ReindexProgress> {
-  return useApi.get<ReindexProgress>('/admin/re-index/progress', {}, {}, { auth: true });
+export async function getReindexProgress(): Promise<void> {
+  const adminStore = useAdminStore();
+  try {
+    const progress = await useApi.get<ReindexProgress>(
+      '/admin/re-index/progress',
+      {},
+      {},
+      { auth: true }
+    );
+    adminStore.setReindexPercent(progress.percent);
+  } catch (error) {
+    logError('ADMIN_REINDEX_PROGRESS', 'GET', error);
+  }
 }
 
-export type ImportProgress = {
-  percent: number;
-  status: 'idle' | 'running' | 'done' | 'error';
-  stage: 'idle' | 'importing' | 'reindexing';
-};
-
-export async function getImportProgress(): Promise<ImportProgress> {
-  return useApi.get<ImportProgress>('/admin/import-csv/progress', {}, {}, { auth: true });
+export async function getImportProgress(): Promise<void> {
+  const adminStore = useAdminStore();
+  try {
+    const progress = await useApi.get<ImportProgress>(
+      '/admin/import-csv/progress',
+      {},
+      {},
+      { auth: true }
+    );
+    const current = adminStore.importProgress;
+    adminStore.setImportProgress({
+      percent: Math.max(current.percent, progress.percent),
+      status: progress.status,
+      stage: progress.stage === 'idle' ? current.stage : progress.stage
+    });
+  } catch (error) {
+    logError('ADMIN_IMPORT_CSV_PROGRESS', 'GET', error);
+  }
 }
-
-export type CsvImportResult = {
-  sections: number;
-  products: number;
-};
 
 export function importCsvFile(
   file: File,
@@ -239,53 +264,67 @@ export function importCsvFile(
   const baseURL = String(config.public.apiBase || '').replace(/\/$/, '');
 
   return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', `${baseURL}/admin/import-csv/`);
-    xhr.withCredentials = true;
+    const fail = (error: unknown) => {
+      logError('ADMIN_IMPORT_CSV', 'POST', error);
+      reject(error);
+    };
 
-    if (auth.accessToken?.value) {
-      xhr.setRequestHeader('Authorization', `Bearer ${auth.accessToken.value}`);
-    }
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${baseURL}/admin/import-csv/`);
+      xhr.withCredentials = true;
 
-    xhr.upload.onprogress = (event) => {
-      if (!event.lengthComputable) {
-        return;
+      if (auth.accessToken?.value) {
+        xhr.setRequestHeader('Authorization', `Bearer ${auth.accessToken.value}`);
       }
-      onProgress(Math.round((event.loaded / event.total) * 100));
-    };
 
-    xhr.upload.onload = () => {
-      onProgress(100);
-    };
-
-    xhr.onload = () => {
-      try {
-        const payload = JSON.parse(xhr.responseText) as {
-          success?: boolean;
-          data?: CsvImportResult;
-          message?: string;
-        };
-
-        if (xhr.status >= 200 && xhr.status < 300 && payload.success && payload.data) {
-          onProgress(100);
-          resolve(payload.data);
+      xhr.upload.onprogress = (event) => {
+        if (!event.lengthComputable) {
           return;
         }
+        onProgress(Math.round((event.loaded / event.total) * PERCENT_MAX));
+      };
 
-        reject(new Error(payload.message || 'CSV_IMPORT_FAILED'));
-      } catch (error) {
-        reject(error);
-      }
-    };
+      xhr.upload.onload = () => {
+        onProgress(PERCENT_MAX);
+      };
 
-    xhr.onerror = () => reject(new Error('CSV_IMPORT_FAILED'));
-    xhr.onabort = () => reject(new Error('CSV_IMPORT_ABORTED'));
+      xhr.onload = () => {
+        try {
+          const payload = JSON.parse(xhr.responseText) as {
+            success?: boolean;
+            data?: CsvImportResult;
+            message?: string;
+          };
 
-    abortSignal?.addEventListener('abort', () => xhr.abort());
+          if (
+            xhr.status >= StatusCodes.OK &&
+            xhr.status < StatusCodes.MULTIPLE_CHOICES &&
+            payload.success &&
+            payload.data
+          ) {
+            onProgress(PERCENT_MAX);
+            resolve(payload.data);
+            return;
+          }
 
-    const formData = new FormData();
-    formData.append('file', file);
-    xhr.send(formData);
+          fail(new Error(payload.message || 'CSV_IMPORT_FAILED'));
+        } catch (error) {
+          fail(error);
+        }
+      };
+
+      xhr.onerror = () => fail(new Error('CSV_IMPORT_FAILED'));
+      xhr.onabort = () => reject(new Error('CSV_IMPORT_ABORTED'));
+
+      abortSignal?.addEventListener('abort', () => xhr.abort());
+
+      const formData = new FormData();
+      formData.append('file', file);
+      xhr.send(formData);
+    } catch (error) {
+      fail(error);
+    }
   });
 }
 
@@ -303,17 +342,18 @@ export async function getUserData(): Promise<void> {
   }
 }
 
-export async function getBrands(): Promise<BrandOption[]> {
+export async function getBrands(): Promise<void> {
+  const adminStore = useAdminStore();
   try {
     const data = await useApi.get<BrandOption[]>('/admin/brands/', {}, {}, { auth: true });
-    return Array.isArray(data) ? data : [];
+    adminStore.setBrands(Array.isArray(data) ? data : []);
   } catch (error) {
     logError('ADMIN_GET_BRANDS', 'GET', error);
-    return [];
   }
 }
 
-export async function getSectionsForSelect(): Promise<SectionOption[]> {
+export async function getSectionsForSelect(): Promise<void> {
+  const adminStore = useAdminStore();
   try {
     const data = await useApi.get<SectionOption[]>(
       '/admin/sections/options',
@@ -322,10 +362,9 @@ export async function getSectionsForSelect(): Promise<SectionOption[]> {
       { auth: true }
     );
 
-    return Array.isArray(data) ? data : [];
+    adminStore.setSectionOptions(Array.isArray(data) ? data : []);
   } catch (error) {
     logError('ADMIN_GET_SECTIONS_FOR_SELECT', 'GET', error);
-    return [];
   }
 }
 
@@ -350,11 +389,11 @@ export async function createSection(payload: SectionForm): Promise<void> {
 
     adminStore.setSectionsData(response);
     adminStore.clearSectionForm();
+    appStore.setToastSuccess('toast.sectionAdded');
   } catch (err) {
     logError('ADMIN_CREATE_SECTION', 'POST', err);
   } finally {
     adminStore.resetFormLoading();
-    appStore.setToastSuccess('toast.sectionAdded');
   }
 }
 
@@ -421,11 +460,11 @@ export async function updateSection(id: number, payload: SectionForm): Promise<v
 
     adminStore.setSectionsData(response);
     adminStore.clearSectionForm();
+    appStore.setToastSuccess('toast.sectionUpdated');
   } catch (err) {
     logError('ADMIN_UPDATE_SECTION', 'PATCH', err);
   } finally {
     adminStore.resetFormLoading();
-    appStore.setToastSuccess('toast.sectionUpdated');
   }
 }
 
@@ -477,11 +516,11 @@ export async function createProduct(payload: ProductForm): Promise<void> {
 
     adminStore.setProductsData(response);
     adminStore.clearProductForm();
+    appStore.setToastSuccess('toast.productAdded');
   } catch (err) {
     logError('ADMIN_CREATE_PRODUCT', 'POST', err);
   } finally {
     adminStore.resetFormLoading();
-    appStore.setToastSuccess('toast.productAdded');
   }
 }
 
@@ -491,14 +530,25 @@ export async function updateProduct(id: number, payload: ProductForm): Promise<v
   adminStore.setLoadingForm(true);
   try {
     const formData = buildProductFormData(payload);
-    await useApi.patch<ProductsResponse>(`/admin/product/${id}/`, formData, {}, { auth: true });
+    const response = await useApi.patch<ProductsResponse>(
+      `/admin/product/${id}/`,
+      formData,
+      {
+        sort: adminStore.sort,
+        order: adminStore.order,
+        limit: adminStore.limit,
+        page: adminStore.page
+      },
+      {},
+      { auth: true }
+    );
 
+    adminStore.setProductsData(response);
     adminStore.clearProductForm();
-    await getListProducts(adminStore);
+    appStore.setToastSuccess('toast.productUpdated');
   } catch (err) {
     logError('ADMIN_UPDATE_PRODUCT', 'PATCH', err);
   } finally {
     adminStore.resetFormLoading();
-    appStore.setToastSuccess('toast.productUpdated');
   }
 }

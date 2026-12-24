@@ -1,8 +1,9 @@
 <template>
-  <div class="error">{{ 403 }}</div>
+  <div class="storefront public-layout">
+    <slot />
+  </div>
 </template>
+
 <script setup lang="ts">
 defineOptions({ name: 'Error' });
 </script>
-
-<style scoped lang="scss"></style>

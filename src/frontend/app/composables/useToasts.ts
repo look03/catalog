@@ -1,7 +1,10 @@
+import { TOAST_ERROR_DURATION_MS, TOAST_SUCCESS_DURATION_MS } from '~/utils/constants';
+
 /**
  * Глобальные тосты при ошибках (регистрация, API, любой экран).
  * Вызвать один раз в корне приложения (app.vue), затем использовать show() где угодно.
  */
+
 export function useToasts() {
   const { t } = useI18n();
   const toast = useToast();
@@ -15,7 +18,7 @@ export function useToasts() {
         title: t(key),
         color: 'error',
         icon: 'i-lucide-alert-circle',
-        duration: 5000
+        duration: TOAST_ERROR_DURATION_MS
       });
       appStore.clearToastError();
     }
@@ -32,7 +35,7 @@ export function useToasts() {
         title: t(key),
         color: 'success',
         icon: 'i-lucide-circle-check',
-        duration: 2000
+        duration: TOAST_SUCCESS_DURATION_MS
       });
       appStore.clearToastSuccess();
     }

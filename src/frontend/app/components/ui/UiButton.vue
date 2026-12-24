@@ -15,7 +15,7 @@
 
 <script setup lang="ts">
 defineOptions({
-  name: 'UiButton'
+  name: 'UIButton'
 });
 
 defineEmits<{

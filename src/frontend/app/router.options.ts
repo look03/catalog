@@ -4,13 +4,16 @@ export default <RouterConfig>{
   routes: (_routes) => [
     {
       path: '/',
-      redirect: '/catalog/'
+      component: () => import('~/pages/HomePage.vue'),
+      meta: {
+        layout: 'public'
+      }
     },
     {
       path: '/auth/',
       component: () => import('~/pages/AuthPage.vue'),
       meta: {
-        layout: 'auth',
+        layout: 'public',
         middleware: ['guest']
       }
     },
@@ -18,7 +21,7 @@ export default <RouterConfig>{
       path: '/catalog/:catalogPath(.*)*',
       component: () => import('~/pages/CatalogPage.vue'),
       meta: {
-        layout: 'catalog'
+        layout: 'public'
       }
     },
     {
@@ -27,6 +30,13 @@ export default <RouterConfig>{
       meta: {
         layout: 'admin',
         middleware: ['auth']
+      }
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      component: () => import('~/pages/NotFoundPage.vue'),
+      meta: {
+        layout: 'public'
       }
     }
   ]

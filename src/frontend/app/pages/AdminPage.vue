@@ -1,5 +1,5 @@
 <template>
-  <WgTableWithFilters
+  <AdminWgTableWithFilters
     @action:update-data="getList"
     @action:delete="deleteRow"
     @action:bulk-delete="deleteRows"

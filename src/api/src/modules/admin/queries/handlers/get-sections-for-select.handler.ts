@@ -5,7 +5,7 @@ import { InternalServerErrorException, Logger } from '@nestjs/common';
 import { getDetailsErrorUtil } from '../../../../common/utils/error.utils';
 import { GetSectionsForSelectQuery } from '../impl/get-sections-for-select.query';
 import { Section } from '../../entities/section.entity';
-import type { SectionOption } from '../../interfaces/section.interfaces';
+import type { SectionOption } from '../../types/section.types';
 
 @QueryHandler(GetSectionsForSelectQuery)
 export class GetSectionsForSelectHandler implements IQueryHandler<GetSectionsForSelectQuery> {

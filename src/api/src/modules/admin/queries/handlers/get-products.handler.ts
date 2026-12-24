@@ -5,7 +5,7 @@ import {
   IdResultItem,
   ProductHeaders,
   Products,
-} from '../../interfaces/product.interfaces';
+} from '../../types/product.types';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Product } from '../../entities/product.entity';
 import { Repository } from 'typeorm';
@@ -13,7 +13,7 @@ import { InternalServerErrorException, Logger } from '@nestjs/common';
 import { formatDate } from '../../../../common/utils/date-format.util';
 import { BasePaginationFilterHandler } from './base-pagination-filter.handler';
 import { getDetailsErrorUtil } from '../../../../common/utils/error.utils';
-import { AdminFilters } from '../../interfaces/products-and-sections.interfaces';
+import { AdminFilters } from '../../types/products-and-sections.types';
 
 @QueryHandler(GetProductsQuery)
 export class GetProductsHandler

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   Post,
   UseGuards,
   Req,
@@ -16,14 +17,18 @@ import { LogoutCommand } from './commands/impl/logout.command';
 import { JwtGuard } from './infrastructure/jwt.guard';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import { ResponseCreateUser, Tokens } from './types/auth.types';
+import { JwtUser, ResponseCreateUser, Tokens, UserInfo } from './types/auth.types';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { DecryptJwtGuard } from './infrastructure/decript.guard';
+import { UserService } from './services/user.service';
 @Controller('auth/')
 @ApiTags('auth')
 export class AuthController {
-  constructor(private readonly commandBus: CommandBus) {}
+  constructor(
+    private readonly commandBus: CommandBus,
+    private readonly userService: UserService,
+  ) {}
 
   /**
    * Регистрация нового пользователя по email, паролю и ролям.
@@ -61,6 +66,20 @@ export class AuthController {
     }
 
     return this.commandBus.execute(new RefreshCommand(sessionId));
+  }
+
+  /**
+   * Возвращает данные текущего авторизованного пользователя.
+   * @param req — запрос с JWT
+   * @returns email пользователя
+   */
+  @UseGuards(DecryptJwtGuard, JwtGuard)
+  @Get('user/')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Данные текущего пользователя' })
+  @ApiResponse({ status: 200, description: 'Email текущего пользователя' })
+  async getUser(@Req() req: Request & { user: JwtUser }): Promise<UserInfo | null> {
+    return this.userService.findById(req.user.userId);
   }
 
   /**

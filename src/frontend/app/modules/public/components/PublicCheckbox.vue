@@ -1,0 +1,70 @@
+<template>
+  <label class="public-checkbox">
+    <span class="public-checkbox__box" :class="{ 'public-checkbox__box--on': modelValue }">
+      <PublicSvgIcon v-if="modelValue" name="check" :size="18" />
+    </span>
+    <input
+      class="public-checkbox__native"
+      type="checkbox"
+      :checked="modelValue"
+      @change="onChange"
+    />
+    <span><slot /></span>
+  </label>
+</template>
+
+<script setup lang="ts">
+defineOptions({ name: 'PublicCheckbox' });
+
+withDefaults(
+  defineProps<{
+    modelValue?: boolean;
+  }>(),
+  {
+    modelValue: false
+  }
+);
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean];
+}>();
+
+const onChange = (event: Event) => {
+  emit('update:modelValue', (event.target as HTMLInputElement).checked);
+};
+</script>
+
+<style scoped lang="scss">
+.public-checkbox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: $store-muted;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.public-checkbox__box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid $store-ink;
+  background: $color-white;
+}
+
+.public-checkbox__box--on {
+  border-color: $store-accent;
+  background: $store-accent;
+  color: $color-white;
+}
+
+.public-checkbox__native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+</style>

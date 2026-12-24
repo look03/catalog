@@ -1,4 +1,4 @@
-import { AdminFilters } from '../../interfaces/products-and-sections.interfaces';
+import { AdminFilters } from '../../types/products-and-sections.types';
 
 export class BasePaginationFilterQuery {
   constructor(

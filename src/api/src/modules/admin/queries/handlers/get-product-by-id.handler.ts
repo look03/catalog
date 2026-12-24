@@ -5,7 +5,7 @@ import { InternalServerErrorException, Logger } from '@nestjs/common';
 import { getDetailsErrorUtil } from '../../../../common/utils/error.utils';
 import { Product } from '../../entities/product.entity';
 import { GetProductByIdQuery } from '../impl/get-product-by-id.query';
-import { EditProduct } from '../../interfaces/product.interfaces';
+import { EditProduct } from '../../types/product.types';
 
 @QueryHandler(GetProductByIdQuery)
 export class GetProductByIdHandler implements IQueryHandler<GetProductByIdQuery> {
