@@ -100,7 +100,7 @@ const tab = ref<'login' | 'register'>('login');
   border-bottom-color: $store-ink;
 }
 
-@media (max-width: 959px) {
+@media (max-width: $breakpoint-lg) {
   .auth-page {
     padding: 16px;
   }

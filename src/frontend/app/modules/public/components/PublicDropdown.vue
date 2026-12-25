@@ -28,6 +28,8 @@
 </template>
 
 <script setup lang="ts" generic="T extends string">
+import { onClickOutside } from '@vueuse/core';
+
 defineOptions({ name: 'PublicDropdown' });
 
 const props = defineProps<{
@@ -51,14 +53,9 @@ const choose = (value: T) => {
   open.value = false;
 };
 
-const onDocClick = (event: MouseEvent) => {
-  if (!root.value?.contains(event.target as Node)) {
-    open.value = false;
-  }
-};
-
-onMounted(() => document.addEventListener('click', onDocClick));
-onBeforeUnmount(() => document.removeEventListener('click', onDocClick));
+onClickOutside(root, () => {
+  open.value = false;
+});
 </script>
 
 <style scoped lang="scss">
@@ -71,6 +68,11 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick));
   gap: 10px;
   min-width: 140px;
   height: 40px;
+  white-space: nowrap;
+}
+
+.public-dropdown__trigger span {
+  white-space: nowrap;
 }
 
 .public-dropdown__menu {
@@ -102,5 +104,14 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick));
 .public-dropdown__option--active,
 .public-dropdown__option:hover {
   background: $store-accent-soft;
+}
+
+@media (max-width: $breakpoint-lg) {
+  .public-dropdown__trigger {
+    gap: 8px;
+    min-width: 0;
+    padding: 10px 12px;
+    font: 700 13px/1 var(--store-font);
+  }
 }
 </style>

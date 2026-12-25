@@ -75,7 +75,7 @@ const heroStyle = {
   display: none;
 }
 
-@media (max-width: 959px) {
+@media (max-width: $breakpoint-lg) {
   .store-hero {
     min-height: 520px;
   }

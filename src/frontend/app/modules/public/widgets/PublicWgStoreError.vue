@@ -92,7 +92,7 @@ const goAuth = () => {
   gap: 8px;
 }
 
-@media (max-width: 959px) {
+@media (max-width: $breakpoint-lg) {
   .store-error {
     padding: 16px;
   }

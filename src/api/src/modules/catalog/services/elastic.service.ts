@@ -298,6 +298,7 @@ export class ElasticService implements OnModuleInit {
         query: options.query,
         sort: options.sort,
         aggs: options.aggs,
+        post_filter: options.post_filter,
       });
 
       return result as ElasticSearchResult<T>;

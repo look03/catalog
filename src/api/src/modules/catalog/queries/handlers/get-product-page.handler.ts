@@ -53,6 +53,12 @@ export class GetProductPageHandler implements IQueryHandler<GetProductPageQuery>
       price: hit._source.price,
       images: hit._source.images,
       color: hit._source.color,
+      brand: hit._source.brand
+        ? {
+            name: hit._source.brand.name,
+            code: hit._source.brand.code,
+          }
+        : undefined,
       preview_text: hit._source.preview_text,
       created_at: formatDate(hit._source.created_at),
       updated_at: formatDate(hit._source.updated_at),

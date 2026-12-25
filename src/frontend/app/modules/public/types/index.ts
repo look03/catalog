@@ -26,12 +26,19 @@ export type CatalogNavSectionTree = {
   children: CatalogNavSectionTree[];
 };
 
+export type CatalogBrand = {
+  name?: string;
+  code?: string;
+};
+
 export type CatalogProductCard = {
   id: number | string;
   title: string;
   path: string;
   price?: number;
   images?: string[];
+  color?: string;
+  brand?: CatalogBrand;
 };
 
 export type CatalogProduct = CatalogProductCard & {

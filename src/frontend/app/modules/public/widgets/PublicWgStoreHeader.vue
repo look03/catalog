@@ -10,7 +10,7 @@
         <span v-if="!menuOpen" class="store-header__burger-lines" aria-hidden="true">
           <i /><i /><i />
         </span>
-        <span v-else>{{ $t('catalogNav.closeMenu') }}</span>
+        <PublicSvgIcon v-else name="close" :size="20" />
       </button>
 
       <PublicLink to="/" class="store-header__brand">
@@ -18,22 +18,7 @@
         <span class="store-header__tagline">{{ $t('catalogNav.tagline') }}</span>
       </PublicLink>
 
-      <nav class="store-header__nav" :aria-label="$t('catalogNav.catalog')">
-        <div
-          v-for="root in tree"
-          :key="root.id"
-          class="store-header__nav-item"
-          @mouseenter="openMega(root)"
-        >
-          <PublicLink
-            :to="root.path"
-            class="store-header__nav-link"
-            :class="{ 'store-header__nav-link--active': hoveredId === root.id }"
-          >
-            {{ root.title }}
-          </PublicLink>
-        </div>
-      </nav>
+      <PublicWgStoreNav :tree="tree" :hovered-id="hoveredId" @hover="openMega" />
 
       <PublicLink v-if="!isAuthorized" to="/auth/" class="store-header__login">
         {{ $t('catalogNav.login') }}
@@ -49,25 +34,7 @@
 
     <div v-if="menuOpen" class="store-header__drawer">
       <p class="store-header__drawer-title">{{ $t('catalogNav.menuTitle') }}</p>
-      <template v-for="root in tree" :key="root.id">
-        <PublicLink :to="root.path" class="store-header__drawer-root" @click="menuOpen = false">
-          {{ root.title }}
-        </PublicLink>
-        <template v-for="child in root.children" :key="child.id">
-          <PublicLink :to="child.path" class="store-header__drawer-child" @click="menuOpen = false">
-            {{ child.title }}
-          </PublicLink>
-          <PublicLink
-            v-for="grand in child.children"
-            :key="grand.id"
-            :to="grand.path"
-            class="store-header__drawer-grand"
-            @click="menuOpen = false"
-          >
-            {{ grand.title }}
-          </PublicLink>
-        </template>
-      </template>
+      <PublicWgStoreDrawerNav :tree="tree" @close="menuOpen = false" />
       <PublicLink
         v-if="!isAuthorized"
         to="/auth/"
@@ -76,7 +43,6 @@
       >
         {{ $t('catalogNav.login') }}
       </PublicLink>
-      <span v-else class="store-header__drawer-login">{{ userLogin }}</span>
     </div>
   </header>
 </template>
@@ -107,6 +73,8 @@ const closeMega = () => {
   hoveredId.value = null;
   megaRoot.value = null;
 };
+
+usePageScrollLock(menuOpen);
 
 watch(
   () => useRoute().fullPath,
@@ -153,23 +121,6 @@ watch(
   line-height: 14px;
 }
 
-.store-header__nav {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-
-.store-header__nav-link {
-  color: $store-ink;
-  font-size: 15px;
-}
-
-.store-header__nav-link:hover,
-.store-header__nav-link--active {
-  color: $store-accent;
-  font-weight: 700;
-}
-
 .store-header__login {
   max-width: 220px;
   overflow: hidden;
@@ -188,15 +139,15 @@ watch(
   display: none;
 }
 
-@media (max-width: 959px) {
+@media (max-width: $breakpoint-lg) {
   .store-header__bar {
     position: relative;
+    z-index: 3;
     height: 64px;
     padding: 0 16px;
   }
 
-  .store-header__tagline,
-  .store-header__nav {
+  .store-header__tagline {
     display: none;
   }
 
@@ -219,7 +170,9 @@ watch(
   .store-header__burger {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-width: 28px;
+    min-height: 28px;
     padding: 0;
     border: 0;
     background: transparent;
@@ -243,12 +196,18 @@ watch(
   }
 
   .store-header__drawer {
+    position: fixed;
+    top: 64px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     gap: 12px;
     padding: 20px 16px 24px;
+    overflow: auto;
     background: $color-white;
-    border-bottom: 1px solid $store-line;
   }
 
   .store-header__drawer-title {
@@ -256,24 +215,8 @@ watch(
     font-size: 28px;
   }
 
-  .store-header__drawer-root {
-    font-size: 18px;
-  }
-
-  .store-header__drawer-child,
-  .store-header__drawer-grand,
   .store-header__drawer-login {
     font-size: 14px;
-  }
-
-  .store-header__drawer-child {
-    padding-left: 12px;
-    font-weight: 700;
-  }
-
-  .store-header__drawer-grand {
-    padding-left: 24px;
-    color: $store-muted;
   }
 }
 </style>

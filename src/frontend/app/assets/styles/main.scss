@@ -18,6 +18,15 @@ ul {
   box-sizing: border-box;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
+html.page-scroll-lock,
+body.page-scroll-lock {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   font-family: 'Onest', 'Segoe UI', sans-serif;

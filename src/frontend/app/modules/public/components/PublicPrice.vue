@@ -40,7 +40,7 @@ withDefaults(
   line-height: 1.2;
 }
 
-@media (max-width: 959px) {
+@media (max-width: $breakpoint-lg) {
   .public-price--card {
     font-size: 14px;
   }

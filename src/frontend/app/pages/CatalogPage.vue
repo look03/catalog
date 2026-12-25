@@ -19,6 +19,7 @@
     :current-path="currentPath"
     :child-sections="childSections"
     :total="total"
+    :preview-total="previewTotal"
     :products="products"
     :loading="loading"
     :loading-more="loadingMore"
@@ -26,6 +27,7 @@
     :filters="filters"
     :sort-options="sortOptions"
     @apply="applyFilters"
+    @change="onFacetChange"
     @reset="resetFilters"
     @load-more="loadMore"
   />
@@ -34,6 +36,7 @@
 <script setup lang="ts">
 import type {
   CatalogFacet,
+  CatalogFacetValue,
   CatalogFiltersState,
   CatalogNavSectionTree,
   CatalogProduct,
@@ -67,10 +70,14 @@ const products = ref<CatalogProductCard[]>([]);
 const product = ref<CatalogProduct | null>(null);
 const related = ref<CatalogProductCard[]>([]);
 const facets = ref<CatalogFacet[] | null>(null);
-const brandFacet = ref<CatalogFacet | null>(null);
-const brandFacetPath = ref('');
+const sectionBrands = ref<CatalogFacetValue[]>([]);
+const sectionBrandPath = ref('');
+const livePriceFacet = ref<CatalogFacet | null>(null);
+const liveBrandFacet = ref<CatalogFacet | null>(null);
 const total = ref(0);
+const previewTotal = ref(0);
 const page = ref(1);
+let facetRequestId = 0;
 
 const parseSort = (sort: unknown, order: unknown): CatalogSortKey => {
   if (sort === 'price' && order === 'asc') {
@@ -131,44 +138,128 @@ const childSections = computed(() => {
   return section?.children ?? [];
 });
 
+const brandValues = (source: CatalogFacet[] | null): CatalogFacetValue[] => {
+  return ((source?.find((facet) => facet.key === 'brands')?.values as CatalogFacetValue[]) || []);
+};
+
+const priceFacetFrom = (source: CatalogFacet[] | null) => {
+  return source?.find((facet) => facet.key === 'price') ?? null;
+};
+
+const mergeBrandCounts = (counted: CatalogFacetValue[]): CatalogFacet => {
+  const counts = new Map(
+    counted.map((item) => [item.searchCode || item.code || '', item.count])
+  );
+  return {
+    key: 'brands',
+    sort: 2,
+    values: sectionBrands.value.map((item) => ({
+      ...item,
+      count: counts.get(item.searchCode || item.code || '') ?? 0
+    }))
+  };
+};
+
 const filterFacets = computed(() => {
-  if (!brandFacet.value) {
-    return facets.value;
+  const next: CatalogFacet[] = [];
+  const price = livePriceFacet.value ?? priceFacetFrom(facets.value);
+  const brands = liveBrandFacet.value;
+  if (price) {
+    next.push(price);
   }
-  const next = (facets.value ?? []).filter((facet) => facet.key !== 'brands');
-  return [...next, brandFacet.value];
+  if (brands) {
+    next.push(brands);
+  }
+  return next.length ? next : facets.value;
 });
 
-const hasActiveFilters = () => {
-  return Boolean(
-    filters.value.brands.length ||
-      filters.value.priceFrom != null ||
-      filters.value.priceTo != null
-  );
+const hasActiveFilters = (state: CatalogFiltersState = filters.value) => {
+  return Boolean(state.brands.length || state.priceFrom != null || state.priceTo != null);
 };
 
-const brandsFromFacets = (source: CatalogFacet[] | null) => {
-  return source?.find((facet) => facet.key === 'brands') ?? null;
-};
-
-const rememberBrandFacets = async (path: string, currentFacets: CatalogFacet[] | null) => {
-  if (brandFacetPath.value === path && brandFacet.value) {
+const ensureSectionBrands = async (path: string, currentFacets: CatalogFacet[] | null) => {
+  if (sectionBrandPath.value === path && sectionBrands.value.length) {
     return;
   }
-
   if (!hasActiveFilters()) {
-    brandFacet.value = brandsFromFacets(currentFacets);
-    brandFacetPath.value = path;
+    sectionBrands.value = brandValues(currentFacets);
+    sectionBrandPath.value = path;
     return;
   }
-
   const data = await getCatalogSection({
     url: path,
     page: CATALOG_FIRST_PAGE,
     limit: CATALOG_META_LIMIT
   });
-  brandFacet.value = brandsFromFacets(data?.facets ?? null) ?? brandsFromFacets(currentFacets);
-  brandFacetPath.value = path;
+  sectionBrands.value = brandValues(data?.facets ?? currentFacets);
+  sectionBrandPath.value = path;
+};
+
+const facetFilters = ref<CatalogFiltersState>({
+  priceFrom: filters.value.priceFrom,
+  priceTo: filters.value.priceTo,
+  brands: [...filters.value.brands]
+});
+
+const facetFilterPayload = (state: CatalogFiltersState) => {
+  const payload: { priceFrom?: number; priceTo?: number; brands?: string[] } = {};
+  if (state.priceFrom != null) {
+    payload.priceFrom = state.priceFrom;
+  }
+  if (state.priceTo != null) {
+    payload.priceTo = state.priceTo;
+  }
+  if (state.brands.length) {
+    payload.brands = state.brands;
+  }
+  return payload;
+};
+
+const applyFacetData = async (path: string, currentFacets: CatalogFacet[] | null) => {
+  await ensureSectionBrands(path, currentFacets);
+  liveBrandFacet.value = mergeBrandCounts(brandValues(currentFacets));
+  livePriceFacet.value = priceFacetFrom(currentFacets);
+};
+
+const refreshFacets = async (state: CatalogFiltersState) => {
+  const requestId = ++facetRequestId;
+  const path = currentPath.value;
+  try {
+    const data = await getCatalogSection({
+      url: path,
+      page: CATALOG_FIRST_PAGE,
+      limit: CATALOG_META_LIMIT,
+      filter: facetFilterPayload(state)
+    });
+    if (requestId !== facetRequestId || path !== currentPath.value) {
+      return;
+    }
+    if (data?.pagination.total != null) {
+      previewTotal.value = data.pagination.total;
+    }
+    await applyFacetData(path, data?.facets ?? null);
+  } catch (error) {
+    logError('CATALOG_LISTING', 'FACETS', error);
+  }
+};
+
+const sameBrands = (left: string[], right: string[]) => {
+  return [...left].sort().join() === [...right].sort().join();
+};
+
+const onFacetChange = async (state: CatalogFiltersState) => {
+  const priceChanged =
+    state.priceFrom !== facetFilters.value.priceFrom || state.priceTo !== facetFilters.value.priceTo;
+  const brandsChanged = !sameBrands(state.brands, facetFilters.value.brands);
+  facetFilters.value = {
+    priceFrom: state.priceFrom,
+    priceTo: state.priceTo,
+    brands: [...state.brands]
+  };
+
+  if (priceChanged || brandsChanged) {
+    await refreshFacets(state);
+  }
 };
 
 const sortParams = (key: CatalogSortKey) => {
@@ -182,17 +273,7 @@ const sortParams = (key: CatalogSortKey) => {
 };
 
 const filterPayload = () => {
-  const payload: { priceFrom?: number; priceTo?: number; brands?: string[] } = {};
-  if (filters.value.priceFrom != null) {
-    payload.priceFrom = filters.value.priceFrom;
-  }
-  if (filters.value.priceTo != null) {
-    payload.priceTo = filters.value.priceTo;
-  }
-  if (filters.value.brands.length) {
-    payload.brands = filters.value.brands;
-  }
-  return payload;
+  return facetFilterPayload(filters.value);
 };
 
 const syncQuery = async () => {
@@ -243,7 +324,8 @@ const loadListing = async (reset: boolean) => {
   const next = data.products ?? [];
   products.value = reset ? next : [...products.value, ...next];
   if (reset) {
-    await rememberBrandFacets(currentPath.value, data.facets);
+    previewTotal.value = data.pagination.total;
+    await applyFacetData(currentPath.value, data.facets);
   }
 };
 
@@ -318,8 +400,15 @@ watch(
   async () => {
     sortKey.value = parseSort(route.query.sort, route.query.order);
     filters.value = parseFilters(route.query);
-    brandFacet.value = null;
-    brandFacetPath.value = '';
+    facetFilters.value = {
+      priceFrom: filters.value.priceFrom,
+      priceTo: filters.value.priceTo,
+      brands: [...filters.value.brands]
+    };
+    sectionBrands.value = [];
+    sectionBrandPath.value = '';
+    livePriceFacet.value = null;
+    liveBrandFacet.value = null;
     await reload();
   }
 );

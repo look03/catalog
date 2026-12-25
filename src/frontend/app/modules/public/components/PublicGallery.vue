@@ -52,8 +52,9 @@
 </template>
 
 <script setup lang="ts">
+import { useEventListener, useMediaQuery, useResizeObserver } from '@vueuse/core';
 import { mediaUrl } from '~/modules/public/utils/format';
-import { MOBILE_BREAKPOINT_PX, SWIPE_RESISTANCE, SWIPE_VIEWPORT_RATIO } from '~/utils/constants';
+import { MOBILE_MEDIA_QUERY, SWIPE_RESISTANCE, SWIPE_VIEWPORT_RATIO } from '~/utils/constants';
 
 defineOptions({ name: 'PublicGallery' });
 
@@ -70,7 +71,7 @@ const current = ref(0);
 const dragY = ref(0);
 const dragging = ref(false);
 const slideHeight = ref(0);
-const isMobile = ref(import.meta.client ? window.innerWidth < MOBILE_BREAKPOINT_PX : false);
+const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY);
 
 let pointerId: number | null = null;
 let startX = 0;
@@ -87,7 +88,6 @@ const trackStyle = computed(() => {
 });
 
 const updateMetrics = () => {
-  isMobile.value = window.innerWidth < MOBILE_BREAKPOINT_PX;
   slideHeight.value = viewport.value?.clientHeight || 0;
 };
 
@@ -109,15 +109,6 @@ const onPointerDown = (event: PointerEvent) => {
   axis = null;
   dragging.value = false;
   dragY.value = 0;
-  window.addEventListener('pointermove', onPointerMove, { passive: false });
-  window.addEventListener('pointerup', onPointerUp);
-  window.addEventListener('pointercancel', onPointerUp);
-};
-
-const stopPointerTracking = () => {
-  window.removeEventListener('pointermove', onPointerMove);
-  window.removeEventListener('pointerup', onPointerUp);
-  window.removeEventListener('pointercancel', onPointerUp);
 };
 
 const onPointerMove = (event: PointerEvent) => {
@@ -155,8 +146,6 @@ const onPointerUp = (event: PointerEvent) => {
     return;
   }
 
-  stopPointerTracking();
-
   if (dragging.value) {
     const threshold = Math.max(SWIPE_THRESHOLD, slideHeight.value * SWIPE_VIEWPORT_RATIO);
     if (dragY.value <= -threshold) {
@@ -181,21 +170,12 @@ watch(
   }
 );
 
-let resizeObserver: ResizeObserver | null = null;
+useEventListener('pointermove', onPointerMove, { passive: false });
+useEventListener(['pointerup', 'pointercancel'], onPointerUp);
+useResizeObserver(viewport, updateMetrics);
 
 onMounted(() => {
   updateMetrics();
-  window.addEventListener('resize', updateMetrics);
-  if (viewport.value) {
-    resizeObserver = new ResizeObserver(updateMetrics);
-    resizeObserver.observe(viewport.value);
-  }
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', updateMetrics);
-  resizeObserver?.disconnect();
-  stopPointerTracking();
 });
 </script>
 
@@ -261,7 +241,7 @@ onBeforeUnmount(() => {
   display: none;
 }
 
-@media (max-width: 959px) {
+@media (max-width: $breakpoint-lg) {
   .product-gallery__viewport {
     display: block;
     min-height: 268px;

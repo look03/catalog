@@ -2,7 +2,8 @@ export const BYTES_IN_KILOBYTE = 1024;
 export const BYTES_IN_MEGABYTE = BYTES_IN_KILOBYTE * BYTES_IN_KILOBYTE;
 export const KILOBYTE_DECIMAL_LIMIT = 10;
 
-export const MOBILE_BREAKPOINT_PX = 960;
+export const BREAKPOINT_LG_PX = 1024;
+export const MOBILE_MEDIA_QUERY = `(max-width: ${BREAKPOINT_LG_PX}px)`;
 
 export const PERCENT_MAX = 100;
 
@@ -13,6 +14,7 @@ export const CATALOG_FIRST_PAGE = 1;
 export const CATALOG_META_LIMIT = 1;
 export const CATALOG_SLIDER_LIMIT = 12;
 export const CATALOG_AUTOLOAD_ROOT_MARGIN = '240px';
+export const CATALOG_FILTER_FACET_DEBOUNCE_MS = 300;
 
 export const ADMIN_DEFAULT_PAGE = 1;
 export const ADMIN_DEFAULT_PAGE_SIZE = 10;

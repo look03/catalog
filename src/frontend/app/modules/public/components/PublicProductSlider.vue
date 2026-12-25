@@ -57,9 +57,10 @@
 </template>
 
 <script setup lang="ts">
+import { useEventListener, useMediaQuery, useResizeObserver } from '@vueuse/core';
 import type { CatalogProductCard } from '~/modules/public/types';
 import {
-  MOBILE_BREAKPOINT_PX,
+  MOBILE_MEDIA_QUERY,
   SLIDER_GAP_DESKTOP_PX,
   SLIDER_GAP_MOBILE_PX,
   SLIDER_PER_PAGE_DESKTOP,
@@ -80,7 +81,10 @@ const props = defineProps<{
 
 const viewport = ref<HTMLElement | null>(null);
 const page = ref(0);
-const perPage = ref(SLIDER_PER_PAGE_DESKTOP);
+const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY);
+const perPage = computed(() =>
+  isMobile.value ? SLIDER_PER_PAGE_MOBILE : SLIDER_PER_PAGE_DESKTOP
+);
 const viewportWidth = ref(0);
 const dragX = ref(0);
 const dragging = ref(false);
@@ -103,8 +107,6 @@ const trackStyle = computed(() => ({
 }));
 
 const updateMetrics = () => {
-  perPage.value =
-    window.innerWidth < MOBILE_BREAKPOINT_PX ? SLIDER_PER_PAGE_MOBILE : SLIDER_PER_PAGE_DESKTOP;
   viewportWidth.value = viewport.value?.clientWidth || 0;
   if (page.value > maxPage.value) {
     page.value = maxPage.value;
@@ -135,15 +137,6 @@ const onPointerDown = (event: PointerEvent) => {
   dragging.value = false;
   suppressClick.value = false;
   dragX.value = 0;
-  window.addEventListener('pointermove', onPointerMove, { passive: false });
-  window.addEventListener('pointerup', onPointerUp);
-  window.addEventListener('pointercancel', onPointerUp);
-};
-
-const stopPointerTracking = () => {
-  window.removeEventListener('pointermove', onPointerMove);
-  window.removeEventListener('pointerup', onPointerUp);
-  window.removeEventListener('pointercancel', onPointerUp);
 };
 
 const onPointerMove = (event: PointerEvent) => {
@@ -181,8 +174,6 @@ const onPointerUp = (event: PointerEvent) => {
     return;
   }
 
-  stopPointerTracking();
-
   if (dragging.value) {
     suppressClick.value = true;
     const threshold = Math.max(SWIPE_THRESHOLD, viewportWidth.value * SWIPE_VIEWPORT_RATIO);
@@ -209,21 +200,18 @@ const onClickCapture = (event: MouseEvent) => {
   suppressClick.value = false;
 };
 
-let resizeObserver: ResizeObserver | null = null;
+useEventListener('pointermove', onPointerMove, { passive: false });
+useEventListener(['pointerup', 'pointercancel'], onPointerUp);
+useResizeObserver(viewport, updateMetrics);
 
-onMounted(() => {
-  updateMetrics();
-  window.addEventListener('resize', updateMetrics);
-  if (viewport.value) {
-    resizeObserver = new ResizeObserver(updateMetrics);
-    resizeObserver.observe(viewport.value);
+watch(perPage, () => {
+  if (page.value > maxPage.value) {
+    page.value = maxPage.value;
   }
 });
 
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', updateMetrics);
-  stopPointerTracking();
-  resizeObserver?.disconnect();
+onMounted(() => {
+  updateMetrics();
 });
 
 watch(
@@ -346,7 +334,7 @@ watch(
   }
 }
 
-@media (max-width: 959px) {
+@media (max-width: $breakpoint-lg) {
   .product-slider {
     gap: 16px;
     padding: 24px var(--store-pad);

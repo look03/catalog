@@ -4,18 +4,11 @@
       <PublicWgBreadcrumbs :items="crumbs" />
       <h1 class="listing-page__title">{{ title }}</h1>
 
-      <div v-if="childSections.length" class="listing-page__chips">
-        <PublicChip :to="currentPath" active>
-          {{ $t('catalogListing.allGoods') }}
-        </PublicChip>
-        <PublicChip
-          v-for="child in childSections"
-          :key="child.id"
-          :to="child.path"
-        >
-          {{ child.title }}
-        </PublicChip>
-      </div>
+      <PublicWgCatalogChips
+        v-if="childSections.length"
+        :current-path="currentPath"
+        :child-sections="childSections"
+      />
 
       <div class="listing-page__toolbar">
         <p class="listing-page__count">{{ pluralGoods(total) }}</p>
@@ -42,7 +35,9 @@
           v-if="!isMobile"
           :facets="facets"
           :model-value="filters"
+          :result-count="previewTotal"
           @apply="onApply"
+          @change="onFilterChange"
         />
 
         <div class="listing-page__results">
@@ -78,7 +73,9 @@
         hide-title
         :facets="facets"
         :model-value="filters"
+        :result-count="previewTotal"
         @apply="onApply"
+        @change="onFilterChange"
       />
     </PublicSheet>
   </div>
@@ -95,7 +92,8 @@ import type {
   CatalogSortOption
 } from '../types';
 import { pluralGoods } from '../utils/format';
-import { CATALOG_AUTOLOAD_ROOT_MARGIN, MOBILE_BREAKPOINT_PX } from '~/utils/constants';
+import { useIntersectionObserver, useMediaQuery } from '@vueuse/core';
+import { CATALOG_AUTOLOAD_ROOT_MARGIN, MOBILE_MEDIA_QUERY } from '~/utils/constants';
 
 defineOptions({ name: 'PublicWgCatalogListing' });
 
@@ -105,6 +103,7 @@ const props = defineProps<{
   currentPath: string;
   childSections: CatalogNavSectionTree[];
   total: number;
+  previewTotal: number;
   products: CatalogProductCard[];
   loading: boolean;
   loadingMore: boolean;
@@ -117,20 +116,14 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:sortKey': [value: CatalogSortKey];
   apply: [value: CatalogFiltersState];
+  change: [value: CatalogFiltersState];
   reset: [];
   loadMore: [];
 }>();
 
 const sentinel = ref<HTMLElement | null>(null);
-const isMobile = ref(import.meta.client ? window.innerWidth < MOBILE_BREAKPOINT_PX : false);
+const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY);
 const filtersOpen = ref(false);
-
-const updateViewport = () => {
-  isMobile.value = window.innerWidth < MOBILE_BREAKPOINT_PX;
-  if (!isMobile.value) {
-    closeFilters();
-  }
-};
 
 const openFilters = () => {
   filtersOpen.value = true;
@@ -145,6 +138,10 @@ const onApply = (value: CatalogFiltersState) => {
   emit('apply', value);
 };
 
+const onFilterChange = (value: CatalogFiltersState) => {
+  emit('change', value);
+};
+
 watch(
   () => props.currentPath,
   () => {
@@ -152,32 +149,21 @@ watch(
   }
 );
 
-onMounted(() => {
-  updateViewport();
-  window.addEventListener('resize', updateViewport);
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        emit('loadMore');
-      }
-    },
-    { rootMargin: CATALOG_AUTOLOAD_ROOT_MARGIN }
-  );
-  watch(
-    sentinel,
-    (el, _, onCleanup) => {
-      if (el) {
-        observer.observe(el);
-      }
-      onCleanup(() => observer.disconnect());
-    },
-    { immediate: true }
-  );
+watch(isMobile, (mobile) => {
+  if (!mobile) {
+    closeFilters();
+  }
 });
 
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', updateViewport);
-});
+useIntersectionObserver(
+  sentinel,
+  ([entry]) => {
+    if (entry?.isIntersecting) {
+      emit('loadMore');
+    }
+  },
+  { rootMargin: CATALOG_AUTOLOAD_ROOT_MARGIN }
+);
 </script>
 
 <style scoped lang="scss">
@@ -195,12 +181,6 @@ onBeforeUnmount(() => {
   line-height: 1.15;
 }
 
-.listing-page__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .listing-page__toolbar {
   display: flex;
   align-items: center;
@@ -213,10 +193,12 @@ onBeforeUnmount(() => {
   margin: 0;
   color: $store-muted;
   font-size: 14px;
+  white-space: nowrap;
 }
 
 .listing-page__tools {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
 }
@@ -253,7 +235,7 @@ onBeforeUnmount(() => {
   margin: 0;
 }
 
-@media (max-width: 959px) {
+@media (max-width: $breakpoint-lg) {
   .listing-page__body {
     gap: 14px;
     padding: 16px;
@@ -274,6 +256,7 @@ onBeforeUnmount(() => {
 
   .listing-page__filters-btn {
     display: inline-flex;
+    white-space: nowrap;
   }
 }
 </style>

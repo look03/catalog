@@ -7,6 +7,7 @@
         <PublicGallery :images="product.images || []" :alt="product.title" />
 
         <div class="product-page__info">
+          <p v-if="brandName" class="product-page__brand">{{ brandName }}</p>
           <h1>{{ product.title }}</h1>
           <PublicPrice :value="product.price" variant="page" />
           <span
@@ -53,6 +54,7 @@ const props = defineProps<{
   related: CatalogProductCard[];
 }>();
 
+const brandName = computed(() => props.product.brand?.name || '');
 const productColorStyle = computed(() => ({
   background: props.product.color
 }));
@@ -64,6 +66,13 @@ const productColorStyle = computed(() => ({
   flex-direction: column;
   gap: 20px;
   padding: 28px var(--store-pad) 48px;
+}
+
+.product-page__brand {
+  margin: 0;
+  color: $store-muted;
+  font-size: 16px;
+  line-height: 1.2;
 }
 
 .product-page__info h1 {
@@ -109,10 +118,14 @@ const productColorStyle = computed(() => ({
   padding-right: 0;
 }
 
-@media (max-width: 959px) {
+@media (max-width: $breakpoint-lg) {
   .product-page__body {
     gap: 14px;
     padding: 16px;
+  }
+
+  .product-page__brand {
+    font-size: 14px;
   }
 
   .product-page__info h1 {

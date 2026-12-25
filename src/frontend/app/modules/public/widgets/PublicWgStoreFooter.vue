@@ -86,7 +86,7 @@ const userLogin = computed(() => userEmail?.value || '');
   font-size: 13px;
 }
 
-@media (max-width: 959px) {
+@media (max-width: $breakpoint-lg) {
   .store-footer {
     padding: 32px 16px 24px;
   }

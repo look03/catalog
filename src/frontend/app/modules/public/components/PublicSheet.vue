@@ -54,23 +54,7 @@ const emit = defineEmits<{
   close: [];
 }>();
 
-const lockPageScroll = (locked: boolean) => {
-  const scrollbar = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
-  document.documentElement.style.overflow = locked ? 'hidden' : '';
-  document.body.style.overflow = locked ? 'hidden' : '';
-  document.body.style.paddingRight = locked && scrollbar ? `${scrollbar}px` : '';
-};
-
-watch(
-  () => props.open,
-  (open) => {
-    lockPageScroll(open);
-  }
-);
-
-onBeforeUnmount(() => {
-  lockPageScroll(false);
-});
+usePageScrollLock(() => props.open);
 </script>
 
 <style scoped lang="scss">

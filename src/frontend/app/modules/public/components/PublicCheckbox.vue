@@ -9,7 +9,8 @@
       :checked="modelValue"
       @change="onChange"
     />
-    <span><slot /></span>
+    <span class="public-checkbox__label"><slot /></span>
+    <span v-if="count != null" class="public-checkbox__count">{{ count }}</span>
   </label>
 </template>
 
@@ -19,9 +20,11 @@ defineOptions({ name: 'PublicCheckbox' });
 withDefaults(
   defineProps<{
     modelValue?: boolean;
+    count?: number;
   }>(),
   {
-    modelValue: false
+    modelValue: false,
+    count: undefined
   }
 );
 
@@ -40,6 +43,7 @@ const onChange = (event: Event) => {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   color: $store-muted;
   font-size: 14px;
   cursor: pointer;
@@ -47,6 +51,7 @@ const onChange = (event: Event) => {
 
 .public-checkbox__box {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 18px;
@@ -66,5 +71,15 @@ const onChange = (event: Event) => {
   width: 1px;
   height: 1px;
   opacity: 0;
+}
+
+.public-checkbox__label {
+  min-width: 0;
+}
+
+.public-checkbox__count {
+  margin-left: auto;
+  flex-shrink: 0;
+  text-align: right;
 }
 </style>

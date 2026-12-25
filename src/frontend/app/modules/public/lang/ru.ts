@@ -35,6 +35,7 @@ export default {
     to: 'до',
     brand: 'Бренд',
     apply: 'Показать',
+    applyCount: 'Показать {count}',
     reset: 'Сбросить',
     closeFilters: 'Закрыть',
     noBrands: 'Нет доступных брендов',

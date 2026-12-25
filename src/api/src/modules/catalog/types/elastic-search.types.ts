@@ -8,6 +8,7 @@ export interface ElasticSearchOptions {
   query?: Record<string, any>;
   sort?: ElasticSort;
   aggs?: Record<string, any>;
+  post_filter?: Record<string, any>;
 }
 
 export type ElasticSearchHitsResult<T = any> = Array<{ _source: T }>;

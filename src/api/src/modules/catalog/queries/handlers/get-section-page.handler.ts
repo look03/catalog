@@ -107,7 +107,7 @@ export class GetSectionPageHandler implements IQueryHandler<GetSectionPageQuery>
     ];
   }
 
-  private async buildFilters(query: GetSectionPageQuery): Promise<ElasticsearchFilter[]> {
+  private async buildBaseFilters(query: GetSectionPageQuery): Promise<ElasticsearchFilter[]> {
     const filters: ElasticsearchFilter[] = [{ term: { type: 'element' } }];
 
     if (query.url !== '/catalog/') {
@@ -115,10 +115,35 @@ export class GetSectionPageHandler implements IQueryHandler<GetSectionPageQuery>
       this.pushIfNotEmpty(filters, sectionFilters);
     }
 
-    this.pushIfNotEmpty(filters, this.buildPriceFilters(query.filters));
-    this.pushIfNotEmpty(filters, this.buildBrandFilters(query.filters));
-
     return filters;
+  }
+
+  private buildPostFilter(filters?: SearchFilters): { bool: { filter: ElasticsearchFilter[] } } | undefined {
+    const postFilters: ElasticsearchFilter[] = [];
+    this.pushIfNotEmpty(postFilters, this.buildPriceFilters(filters));
+    this.pushIfNotEmpty(postFilters, this.buildBrandFilters(filters));
+
+    if (!postFilters.length) {
+      return undefined;
+    }
+
+    return {
+      bool: {
+        filter: postFilters,
+      },
+    };
+  }
+
+  private buildFacetFilter(filters: ElasticsearchFilter[]): Record<string, unknown> {
+    if (!filters.length) {
+      return { match_all: {} };
+    }
+
+    return {
+      bool: {
+        filter: filters,
+      },
+    };
   }
 
   private buildSort(
@@ -135,25 +160,35 @@ export class GetSectionPageHandler implements IQueryHandler<GetSectionPageQuery>
     return [{ [field]: order }];
   }
 
-  private buildAggregations() {
+  private buildAggregations(filters?: SearchFilters) {
     return {
       brands: {
-        terms: {
-          field: 'brand.code',
-          size: 100,
-        },
+        filter: this.buildFacetFilter(this.buildPriceFilters(filters)),
         aggs: {
-          brand_sample: {
-            top_hits: {
-              size: 1,
-              _source: ['brand'],
+          values: {
+            terms: {
+              field: 'brand.code',
+              size: 100,
+            },
+            aggs: {
+              brand_sample: {
+                top_hits: {
+                  size: 1,
+                  _source: ['brand'],
+                },
+              },
             },
           },
         },
       },
       price: {
-        stats: {
-          field: 'price',
+        filter: this.buildFacetFilter(this.buildBrandFilters(filters)),
+        aggs: {
+          stats: {
+            stats: {
+              field: 'price',
+            },
+          },
         },
       },
     };
@@ -165,21 +200,23 @@ export class GetSectionPageHandler implements IQueryHandler<GetSectionPageQuery>
     }
 
     const facets: Facet[] = [];
-    if (aggregations.price) {
+    const priceStats = aggregations.price?.stats;
+    if (priceStats) {
       facets.push({
-        values: [aggregations.price.min ?? 0, aggregations.price.max ?? 0],
+        values: [priceStats.min ?? 0, priceStats.max ?? 0],
         title: 'Цена',
         key: 'price',
         sort: 1,
       });
     }
 
-    if (aggregations.brands) {
+    const brandBuckets = aggregations.brands?.values?.buckets;
+    if (brandBuckets) {
       facets.push({
         key: 'brands',
         title: 'Бренд',
         sort: 2,
-        values: aggregations.brands.buckets.map((bucket) => {
+        values: brandBuckets.map((bucket) => {
           const brandSource = bucket.brand_sample?.hits.hits[0]?._source?.brand || {};
           return {
             name: brandSource.name ?? bucket.key,
@@ -222,6 +259,13 @@ export class GetSectionPageHandler implements IQueryHandler<GetSectionPageQuery>
       path: this.pickBestPath(hit._source.paths, url),
       price: hit._source.price,
       images: hit._source.images,
+      color: hit._source.color,
+      brand: hit._source.brand
+        ? {
+            name: hit._source.brand.name,
+            code: hit._source.brand.code,
+          }
+        : undefined,
     }));
   }
 
@@ -250,9 +294,10 @@ export class GetSectionPageHandler implements IQueryHandler<GetSectionPageQuery>
    * @returns данные секции (продукты, пагинация, фасеты)
    */
   async execute(query: GetSectionPageQuery): Promise<SearchSections> {
-    const filters = await this.buildFilters(query);
+    const filters = await this.buildBaseFilters(query);
     const sort = this.buildSort(query.sort, query.order);
-    const aggs = this.buildAggregations();
+    const aggs = this.buildAggregations(query.filters);
+    const postFilter = this.buildPostFilter(query.filters);
 
     const result = await this.elasticService.search<SearchDocument>({
       from: (query.page - 1) * query.limit,
@@ -264,6 +309,7 @@ export class GetSectionPageHandler implements IQueryHandler<GetSectionPageQuery>
       },
       sort,
       aggs,
+      post_filter: postFilter,
     });
 
     return this.formatResponse(result, query);

@@ -98,6 +98,7 @@ import type {
   Sort
 } from '~/modules/admin/types';
 import AdminActionsAside from '~/modules/admin/components/panel/AdminActionsAside.vue';
+import { useEventListener, useWindowSize } from '@vueuse/core';
 
 const emits = defineEmits<{
   (e: 'action:update-data' | 'action:add'): void;
@@ -120,6 +121,7 @@ const itemToDelete = ref<CatalogProduct | CatalogSection | null>(null);
 const tableWrapRef = ref<HTMLElement | null>(null);
 const loaderOffsetTop = ref('50%');
 const loaderStyle = computed(() => ({ top: loaderOffsetTop.value }));
+const { height: windowHeight } = useWindowSize();
 
 const updateLoaderOffset = () => {
   const wrap = tableWrapRef.value;
@@ -129,7 +131,7 @@ const updateLoaderOffset = () => {
 
   const rect = wrap.getBoundingClientRect();
   const visibleTop = Math.max(rect.top, 0);
-  const visibleBottom = Math.min(rect.bottom, window.innerHeight);
+  const visibleBottom = Math.min(rect.bottom, windowHeight.value);
   if (visibleBottom <= visibleTop) {
     loaderOffsetTop.value = '50%';
     return;
@@ -309,15 +311,8 @@ watch(deleting, async (isDeleting, wasDeleting) => {
   }
 });
 
-onMounted(() => {
-  window.addEventListener('scroll', updateLoaderOffset, { passive: true });
-  window.addEventListener('resize', updateLoaderOffset);
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', updateLoaderOffset);
-  window.removeEventListener('resize', updateLoaderOffset);
-});
+useEventListener('scroll', updateLoaderOffset, { passive: true });
+useEventListener('resize', updateLoaderOffset);
 </script>
 
 <style scoped lang="scss">

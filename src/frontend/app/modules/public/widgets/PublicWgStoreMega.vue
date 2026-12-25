@@ -66,7 +66,7 @@ const emit = defineEmits<{
   font-size: 14px;
 }
 
-@media (max-width: 959px) {
+@media (max-width: $breakpoint-lg) {
   .store-mega {
     display: none;
   }

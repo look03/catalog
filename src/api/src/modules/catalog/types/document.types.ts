@@ -15,12 +15,16 @@ export type SearchDocument = BaseSearchDocument & {
   updated_at: string;
   images?: string[];
   color?: string;
+  brand?: SearchBrand;
   preview_text?: string;
   paths?: string[];
   parent_sections_format: ParentSectionFormat[];
 };
 
-export type SectionDocument = BaseSearchDocument;
+export type SectionDocument = BaseSearchDocument & {
+  color?: string;
+  brand?: SearchBrand;
+};
 
 export type ProductDocument = Omit<
   SearchDocument,
@@ -72,11 +76,15 @@ export interface AggregationBucket {
 
 export interface Aggregations {
   price?: {
-    min?: number;
-    max?: number;
+    stats?: {
+      min?: number;
+      max?: number;
+    };
   };
   brands?: {
-    buckets: AggregationBucket[];
+    values?: {
+      buckets: AggregationBucket[];
+    };
   };
 }
 

@@ -15,6 +15,16 @@
       />
     </span>
     <span class="product-card__meta">
+      <span v-if="brandName || product.color" class="product-card__attrs">
+        <span v-if="brandName" class="product-card__brand">{{ brandName }}</span>
+        <span
+          v-if="product.color"
+          class="product-card__swatch"
+          :style="productColorStyle"
+          :aria-label="$t('catalogProduct.color')"
+          role="img"
+        />
+      </span>
       <span class="product-card__title">{{ product.title }}</span>
       <PublicPrice :value="product.price" />
     </span>
@@ -33,6 +43,10 @@ const props = defineProps<{
 
 const primary = computed(() => props.product.images?.[0] || '');
 const hover = computed(() => props.product.images?.[1] || '');
+const brandName = computed(() => props.product.brand?.name || '');
+const productColorStyle = computed(() => ({
+  background: props.product.color
+}));
 </script>
 
 <style scoped lang="scss">
@@ -83,18 +97,45 @@ const hover = computed(() => props.product.images?.[1] || '');
   padding: 12px 12px 14px;
 }
 
+.product-card__attrs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 16px;
+}
+
+.product-card__brand {
+  color: $store-muted;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.product-card__swatch {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  border-radius: 999px;
+  border: 1px solid $store-line;
+}
+
 .product-card__title {
   font-size: 16px;
   line-height: 1.2;
 }
 
-@media (max-width: 959px) {
+@media (max-width: $breakpoint-lg) {
   .product-card__photo {
     aspect-ratio: 173 / 216;
   }
 
   .product-card__title {
     font-size: 14px;
+  }
+
+  .product-card__brand {
+    font-size: 12px;
   }
 }
 </style>
