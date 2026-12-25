@@ -7,6 +7,7 @@ import { ReindexProgressService } from '../../services/reindex-progress.service'
 import { InternalServerErrorException } from '@nestjs/common';
 import * as process from 'node:process';
 import { getDetailsErrorUtil } from '../../../../common/utils/error.utils';
+import { getElasticNumberOfReplicas } from '../../services/elastic.config';
 
 @CommandHandler(ReIndexCommand)
 export class ReIndexHandler implements ICommandHandler<ReIndexCommand> {
@@ -20,11 +21,15 @@ export class ReIndexHandler implements ICommandHandler<ReIndexCommand> {
   ) {}
 
   /**
-   * Возвращает mapping для индекса каталога (type, name, code, price, paths и т.д.).
-   * @returns объект маппинга
+   * Возвращает settings и mapping для индекса каталога (type, name, code, price, paths и т.д.).
+   * @returns объект settings и маппинга
    */
   private getMapping(): object {
     return {
+      settings: {
+        number_of_shards: 1,
+        number_of_replicas: getElasticNumberOfReplicas(),
+      },
       mappings: {
         properties: {
           type: {
