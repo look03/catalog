@@ -13,6 +13,9 @@ import * as process from 'node:process';
 import { entitiesAuth } from './entities';
 import { JwtTokenService } from './services/jwt-token.service';
 import { CryptoService } from './services/crypto.service';
+import { LoginThrottleService } from './services/login-throttle.service';
+import { CaptchaService } from './services/captcha.service';
+import { AuthSessionService } from './services/auth-session.service';
 
 @Module({
   imports: [
@@ -28,9 +31,15 @@ import { CryptoService } from './services/crypto.service';
     {
       provide: 'REDIS_CLIENT',
       useFactory: () => {
+        const password = process.env.REDIS_PASSWORD;
+        if (!password) {
+          throw new Error('REDIS_PASSWORD is not defined');
+        }
+
         return new IORedis.default({
-          host: 'redis',
-          port: 6379,
+          host: process.env.REDIS_HOST || 'redis',
+          port: Number(process.env.REDIS_PORT || 6379),
+          password,
         });
       },
     },
@@ -40,6 +49,9 @@ import { CryptoService } from './services/crypto.service';
     RefreshTokenService,
     JwtTokenService,
     CryptoService,
+    LoginThrottleService,
+    CaptchaService,
+    AuthSessionService,
   ],
   controllers: [AuthController],
   exports: ['REDIS_CLIENT', UserService, RefreshTokenService, JwtTokenService, CryptoService],

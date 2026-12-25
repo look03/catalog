@@ -18,6 +18,8 @@ import { CreateProductCommand } from '../commands/impl/create-product.command';
 import { UpdateProductCommand } from '../commands/impl/update-product.command';
 import { ImportProgressService } from './import-progress.service';
 import type { CsvImportResult } from '../types/csv-import.types';
+import { ImageSanitizerService } from '../../common/services/image-sanitizer.service';
+import { isHexColor } from '../../../common/utils/hex-color.util';
 
 type CsvRow = Record<string, string>;
 
@@ -34,6 +36,7 @@ export class CsvImportService {
     @InjectRepository(ProductImage)
     private readonly productImageRepo: Repository<ProductImage>,
     private readonly importProgressService: ImportProgressService,
+    private readonly imageSanitizerService: ImageSanitizerService,
   ) {}
 
   /**
@@ -158,6 +161,10 @@ export class CsvImportService {
         throw new BadRequestException(`Invalid price for product ${row.code}`);
       }
 
+      if (row.color && !isHexColor(row.color)) {
+        throw new BadRequestException(`Invalid color for product ${row.code}`);
+      }
+
       const imageCount = Number(row.image_count);
       if (!Number.isInteger(imageCount) || imageCount < 3 || imageCount > 5) {
         throw new BadRequestException(`image_count for product ${row.code} must be from 3 to 5`);
@@ -165,7 +172,12 @@ export class CsvImportService {
 
       const sectionIds = await this.resolveSectionIds(row);
       const brand = await this.upsertBrand(row.brand_code, row.brand_name);
-      const images = await this.prepareTempImages(row.image_set, imageCount);
+      const images = await this.imageSanitizerService.sanitizeUploadedImages(
+        await this.prepareTempImages(row.image_set, imageCount),
+      );
+      if (!images?.length) {
+        throw new BadRequestException(`Images for product ${row.code} are required`);
+      }
       const active = this.parseBoolean(row.active, true);
 
       const existingProduct =

@@ -10,6 +10,9 @@ export default defineNuxtConfig({
   css: ['~/assets/styles/ui.css', '~/assets/styles/main.scss', '~/assets/styles/storefront.scss'],
   app: {
     head: {
+      meta: [
+        { name: 'referrer', content: 'no-referrer' }
+      ],
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },

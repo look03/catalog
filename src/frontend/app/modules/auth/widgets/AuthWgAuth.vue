@@ -20,6 +20,16 @@
       />
       <PublicButton class="wg-auth__submit" type="submit">{{ $t('auth.login') }}</PublicButton>
     </form>
+    <AuthCaptcha
+      ref="captchaRef"
+      :open="captchaOpen"
+      :error="captchaError"
+      :confirm-label="$t('auth.login')"
+      :submitting="submitting"
+      @close="closeCaptcha"
+      @clear-error="clearCaptchaError"
+      @confirm="submitLogin"
+    />
   </div>
 </template>
 
@@ -37,9 +47,25 @@ const { loginError } = storeToRefs(authStore);
 const loginEmail = ref('');
 const loginPassword = ref('');
 const submitted = ref(false);
+const captchaOpen = ref(false);
+const submitting = ref(false);
+const captchaRef = ref<{ refresh: () => Promise<void> } | null>(null);
 
-const wrongCredentialsMessage = computed(() =>
-  loginError?.value ? t('auth.wrongCredentials') : undefined
+const wrongCredentialsMessage = computed(() => {
+  if (loginError?.value === 'auth.wrongCredentials') {
+    return t('auth.wrongCredentials');
+  }
+  if (loginError?.value === 'auth.tooManyAttempts') {
+    return t('auth.tooManyAttempts');
+  }
+  if (loginError?.value === 'auth.requestInvalid') {
+    return t('auth.requestInvalid');
+  }
+  return undefined;
+});
+
+const captchaError = computed(() =>
+  loginError?.value === 'auth.captchaInvalid' ? t('auth.captchaInvalid') : undefined
 );
 
 const emailError = computed(() => {
@@ -80,20 +106,42 @@ const onPasswordUpdate = (value: string) => {
   authStore.clearLoginError();
 };
 
-const validate = (): boolean => {
-  const trimmed = loginEmail.value.trim();
-  const emailValid = !!trimmed && EMAIL_REGEX.test(trimmed);
-  const passwordValid = !!loginPassword.value;
-  return emailValid && passwordValid;
+const clearCaptchaError = () => {
+  if (authStore.loginError === 'auth.captchaInvalid') {
+    authStore.clearLoginError();
+  }
 };
 
-const handleLogin = async () => {
+const closeCaptcha = () => {
+  captchaOpen.value = false;
+  clearCaptchaError();
+};
+
+const validate = (): boolean => {
+  const trimmed = loginEmail.value.trim();
+  return !!trimmed && EMAIL_REGEX.test(trimmed) && !!loginPassword.value;
+};
+
+const handleLogin = () => {
   submitted.value = true;
   if (!validate()) {
     return;
   }
+  captchaOpen.value = true;
+};
 
-  await login(loginEmail.value.trim(), loginPassword.value);
+const submitLogin = async (payload: { captchaId: string; answer: string }) => {
+  submitting.value = true;
+  try {
+    await login(loginEmail.value.trim(), loginPassword.value, payload.captchaId, payload.answer);
+    if (authStore.loginError === 'auth.captchaInvalid') {
+      await captchaRef.value?.refresh();
+      return;
+    }
+    captchaOpen.value = false;
+  } finally {
+    submitting.value = false;
+  }
 };
 </script>
 

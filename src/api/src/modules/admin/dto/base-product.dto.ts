@@ -8,7 +8,9 @@ import {
   ArrayNotEmpty,
   IsInt,
   IsBoolean,
+  Matches,
 } from 'class-validator';
+import { HEX_COLOR_PATTERN } from '../../../common/constants/security.constants';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { TransformStringToNumberArray } from '../../../common/transforms/string-to-number-array.transformer';
@@ -36,7 +38,7 @@ export class BaseProductDto {
 
   @IsString()
   @IsOptional()
-  @Length(7, 7)
+  @Matches(HEX_COLOR_PATTERN, { message: 'color must be a hex value like #RRGGBB' })
   @ApiProperty({ example: '#FA8072', description: 'Цвет товара' })
   color?: string;
 

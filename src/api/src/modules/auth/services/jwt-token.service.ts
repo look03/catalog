@@ -16,7 +16,8 @@ export class JwtTokenService {
   createJwtRefreshToken(payload: JwtPayload, sessions: JwtSessions) {
     return this.jwtService.sign(
       {
-        ...payload,
+        sub: payload.sub,
+        roles: payload.roles,
         ...sessions,
         type: 'refresh',
       },

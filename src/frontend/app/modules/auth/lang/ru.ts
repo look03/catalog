@@ -15,6 +15,8 @@ export default {
     hidePassword: 'Скрыть пароль',
     logout: 'Выйти из профиля',
     wrongCredentials: 'Неправильный логин или пароль',
+    requestInvalid: 'Проверьте введённые данные',
+    tooManyAttempts: 'Слишком много попыток входа. Повторите через 2 часа.',
     emailRequired: 'Введите email',
     emailInvalid: 'Некорректный email',
     passwordRequired: 'Введите пароль',
@@ -23,7 +25,16 @@ export default {
     confirmRequired: 'Подтвердите пароль',
     passwordsNotMatch: 'Пароли не совпадают',
     registerFailed: 'Не удалось создать профиль',
-    emailExists: 'Пользователь с такой почтой уже существует',
+    registerAccepted: 'Если почта свободна, профиль создан. Войдите с этими данными.',
+    captcha: 'Капча',
+    captchaLead: 'Введите код с картинки, чтобы продолжить.',
+    captchaImage: 'Изображение с кодом проверки',
+    captchaAnswer: 'Введите код с картинки',
+    captchaRefresh: 'Обновить',
+    captchaClose: 'Закрыть',
+    captchaRequired: 'Введите код с картинки',
+    captchaInvalid: 'Неверный код с картинки',
+    captchaLoadFailed: 'Не удалось загрузить код. Обновите картинку.',
     serverError: 'Произошла ошибка. Попробуйте позже.'
   }
 };

@@ -2,33 +2,66 @@ import type { LoginResponse, RegisterResponse } from '~/modules/auth/types';
 import { useAuthStore } from '../stores/authStore';
 import { StatusCodes } from 'http-status-codes';
 
+function getApiErrorMessage(error: unknown): string {
+  const message = (error as { data?: { message?: string | string[] } })?.data?.message;
+  return (Array.isArray(message) ? message.join(' ') : String(message || '')).toLowerCase();
+}
+
+async function finishAuth(email: string, accessToken: string): Promise<void> {
+  const authStore = useAuthStore();
+  authStore.setAccessToken(accessToken);
+  authStore.setUserEmail(email);
+  useAppStore().setUserData({ email });
+  const user = await useApi.get<{ email?: string; roles?: string[] }>(
+    '/auth/user/',
+    {},
+    {},
+    { auth: true }
+  );
+  navigateTo(user.roles?.includes('admin') ? '/admin' : '/');
+}
+
 /**
  *
  * @param email
  * @param password
+ * @param captchaId
+ * @param captcha
  */
-export async function login(email: string, password: string): Promise<void> {
+export async function login(
+  email: string,
+  password: string,
+  captchaId: string,
+  captcha: string
+): Promise<void> {
   const authStore = useAuthStore();
   authStore.clearLoginError();
   try {
     const response = await useApi.post<LoginResponse>(
       '/auth/login',
-      { email, password },
-      { credentials: 'include' },
+      { email, password, captchaId, captcha },
+      {},
       {},
       { auth: false }
     );
     if (response.accessToken) {
-      authStore.setAccessToken(response.accessToken);
-      authStore.setUserEmail(email);
-      useAppStore().setUserData({ email });
-      navigateTo('/admin');
+      await finishAuth(email, response.accessToken);
     }
   } catch (error) {
     logError('AUTH_LOGIN', 'POST', error);
     const status = (error as { statusCode?: number })?.statusCode;
     if (status === StatusCodes.UNAUTHORIZED) {
       authStore.setLoginError('auth.wrongCredentials');
+    }
+    if (status === StatusCodes.TOO_MANY_REQUESTS) {
+      authStore.setLoginError('auth.tooManyAttempts');
+    }
+    if (status === StatusCodes.BAD_REQUEST) {
+      authStore.setLoginError(
+        getApiErrorMessage(error).includes('invalid captcha')
+          ? 'auth.captchaInvalid'
+          : 'auth.requestInvalid'
+      );
     }
   }
 }
@@ -37,27 +70,39 @@ export async function login(email: string, password: string): Promise<void> {
  *
  * @param email
  * @param password
+ * @param captchaId
+ * @param captcha
  */
-export async function register(email: string, password: string): Promise<void> {
+export async function register(
+  email: string,
+  password: string,
+  captchaId: string,
+  captcha: string
+): Promise<boolean> {
   const authStore = useAuthStore();
   authStore.clearRegisterError();
   try {
     const response = await useApi.post<RegisterResponse>(
       '/auth/register',
-      { email, password },
+      { email, password, captchaId, captcha },
       {},
       {},
       { auth: false }
     );
-    if (response.userId) {
-      await login(email, password);
-    }
+    return Boolean(response.accepted);
   } catch (error: unknown) {
     logError('AUTH_REGISTER', 'POST', error);
     const status = (error as { statusCode?: number })?.statusCode;
-    authStore.setRegisterError(
-      status === StatusCodes.CONFLICT ? 'auth.emailExists' : 'auth.registerFailed'
-    );
+    if (status === StatusCodes.BAD_REQUEST) {
+      authStore.setRegisterError(
+        getApiErrorMessage(error).includes('invalid captcha')
+          ? 'auth.captchaInvalid'
+          : 'auth.registerFailed'
+      );
+      return false;
+    }
+    authStore.setRegisterError('auth.registerFailed');
+    return false;
   }
 }
 
@@ -100,7 +145,7 @@ export async function restoreSession(): Promise<void> {
 
 export async function logout(): Promise<void> {
   try {
-    await useApi.post('/auth/logout/', {}, { credentials: 'include' }, { auth: true });
+    await useApi.post('/auth/logout/', {}, {}, {}, { auth: true });
   } catch (error) {
     logError('AUTH_LOGOUT', 'POST', error);
   } finally {

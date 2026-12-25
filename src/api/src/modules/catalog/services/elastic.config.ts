@@ -6,7 +6,7 @@ const DEFAULT_ELASTIC_NUMBER_OF_REPLICAS = 0;
  */
 export function getElasticAuth() {
   const username = process.env.ELASTIC_USERNAME;
-  const password = process.env.ELASTIC_PASSWORD;
+  const password = process.env.ELASTIC_API_PASSWORD || process.env.ELASTIC_PASSWORD;
 
   if (!username || !password) {
     return undefined;

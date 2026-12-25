@@ -1,10 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { In, Repository } from 'typeorm';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { QueryFailedError, Repository } from 'typeorm';
 import { User } from '../entities/user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { Role } from '../entities/roles.entity';
 import { ResponseCreateUser, UserByEmail, UserInfo } from '../types/auth.types';
+import { USER_ROLE_NAME } from '../../../common/constants/security.constants';
+import { isPasswordStrong } from '../../../common/utils/password.util';
 
 @Injectable()
 export class UserService {
@@ -28,23 +30,29 @@ export class UserService {
   }
 
   /**
-   * Создаёт пользователя с хешем пароля и привязкой ролей по id. При пустом roleIds добавляется роль 'user'.
+   * Создаёт пользователя с хешем пароля и ролью из белого списка имён.
    * @param email — email пользователя
    * @param password — пароль (будет захеширован)
-   * @param roleIds — массив id ролей
-   * @returns данные созданного пользователя
+   * @param roleName — имя роли, по умолчанию user
+   * @returns данные созданного пользователя или null, если email уже занят
    */
-  async create(email: string, password: string, roleIds: number[]): Promise<ResponseCreateUser> {
-    const userRoleId = await this.getUserRoleIdByName('user');
-    if (!roleIds.length && userRoleId) {
-      roleIds.push(userRoleId);
+  async create(
+    email: string,
+    password: string,
+    roleName = USER_ROLE_NAME,
+  ): Promise<ResponseCreateUser | null> {
+    if (!isPasswordStrong(password)) {
+      throw new BadRequestException('Password does not meet the security policy');
     }
 
-    const roles = await this.repoRole.findBy({
-      id: In(roleIds),
-    });
+    const role = await this.repoRole.findOneBy({ name: roleName });
+    if (!role) {
+      throw new BadRequestException(`Role ${roleName} is not configured`);
+    }
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    const roles = [role];
+
+    const passwordHash = await this.hashPassword(password);
 
     const user = this.repo.create({
       email,
@@ -52,11 +60,34 @@ export class UserService {
       roles,
     });
 
-    const resUser = await this.repo.save(user);
-    return {
-      userId: resUser.id,
-      email: resUser.email,
-    };
+    try {
+      const resUser = await this.repo.save(user);
+      return {
+        userId: resUser.id,
+        email: resUser.email,
+      };
+    } catch (error) {
+      if (this.isUniqueViolation(error)) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Хеширует пароль тем же bcrypt, что и создание пользователя.
+   * @param password — пароль в открытом виде
+   * @returns bcrypt-хеш
+   */
+  async hashPassword(password: string): Promise<string> {
+    return bcrypt.hash(password, 10);
+  }
+
+  private isUniqueViolation(error: unknown): boolean {
+    return (
+      error instanceof QueryFailedError &&
+      (error as QueryFailedError & { driverError?: { code?: string } }).driverError?.code === '23505'
+    );
   }
 
   /**
@@ -67,14 +98,17 @@ export class UserService {
   async findById(userId: string): Promise<UserInfo | null> {
     const user = await this.repo.findOne({
       where: { id: userId },
-      select: ['id', 'email'],
+      relations: ['roles'],
     });
 
     if (!user) {
       return null;
     }
 
-    return { email: user.email };
+    return {
+      email: user.email,
+      roles: user.roles.map((role) => role.name),
+    };
   }
 
   /**

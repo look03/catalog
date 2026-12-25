@@ -1,4 +1,5 @@
-import { IsOptional, IsInt, Min, IsString, IsIn, IsObject, ValidateNested } from 'class-validator';
+import { IsOptional, IsInt, Min, Max, IsString, IsIn, IsObject, ValidateNested } from 'class-validator';
+import { PAGINATION_MAX_LIMIT } from '../../../common/constants/security.constants';
 import { Transform, Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { TransformJsonDto } from '../../../common/transforms/json-string.transformer';
@@ -16,6 +17,7 @@ export class BasePaginationFilterDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(PAGINATION_MAX_LIMIT)
   @ApiProperty({ example: '1', description: 'Лимит на странице' })
   limit?: number = 10;
 

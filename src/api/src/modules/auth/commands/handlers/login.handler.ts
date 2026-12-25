@@ -1,34 +1,31 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { LoginCommand } from '../impl/login.command';
 import { UserService } from '../../services/user.service';
-import { JwtService } from '@nestjs/jwt';
-import { RefreshTokenService } from '../../services/refresh-token.service';
 import { UnauthorizedException } from '@nestjs/common';
 import { Tokens } from '../../types/auth.types';
-import { randomUUID } from 'crypto';
-import { JwtTokenService } from '../../services/jwt-token.service';
-import { JWT } from '../../constants/jwt.constants';
-import { CryptoService } from '../../services/crypto.service';
+import { LoginThrottleService } from '../../services/login-throttle.service';
+import { AuthSessionService } from '../../services/auth-session.service';
 
 @CommandHandler(LoginCommand)
 export class LoginHandler implements ICommandHandler<LoginCommand> {
   constructor(
     private readonly userService: UserService,
-    private readonly jwtService: JwtService,
-    private readonly refreshTokenService: RefreshTokenService,
-    private readonly jwtTokenService: JwtTokenService,
-    private readonly cryptoService: CryptoService,
+    private readonly loginThrottleService: LoginThrottleService,
+    private readonly authSessionService: AuthSessionService,
   ) {}
 
   /**
    * Проверяет email и пароль, создаёт сессию и refresh-токен, возвращает зашифрованный access-токен и sessionId.
-   * @param command — команда с email и паролем
+   * @param command — команда с email, паролем и IP
    * @returns зашифрованный access-токен и sessionId
    */
   async execute(command: LoginCommand): Promise<Tokens> {
+    await this.loginThrottleService.assertNotLocked(command.ip);
+
     const user = await this.userService.findByEmail(command.email);
 
     if (!user) {
+      await this.loginThrottleService.registerFailure(command.ip);
       throw new UnauthorizedException('Invalid credentials');
     }
 
@@ -38,23 +35,12 @@ export class LoginHandler implements ICommandHandler<LoginCommand> {
     );
 
     if (!isPasswordValid) {
+      await this.loginThrottleService.registerFailure(command.ip);
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const sessionId = randomUUID();
-    const jti = randomUUID();
-    const payload = { sub: user.userId, roles: user.roles };
-    const accessToken = this.jwtService.sign(payload, { expiresIn: JWT.ACCESS_TOKEN_EXPIRES_IN });
-    const refreshToken = this.jwtTokenService.createJwtRefreshToken(payload, {
-      sid: sessionId,
-      jti,
-    });
+    await this.loginThrottleService.clearFailures(command.ip);
 
-    await this.refreshTokenService.saveSession(sessionId, user.userId, refreshToken, jti);
-
-    return {
-      accessToken: this.cryptoService.encrypt(accessToken),
-      sessionId,
-    };
+    return this.authSessionService.issueTokens(user.userId, user.roles);
   }
 }

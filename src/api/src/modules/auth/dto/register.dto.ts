@@ -1,5 +1,6 @@
-import { IsEmail, IsNotEmpty, IsOptional, IsArray, ArrayNotEmpty } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { PASSWORD_MIN_LENGTH } from '../../../common/constants/security.constants';
 
 export class RegisterDto {
   @IsEmail()
@@ -8,12 +9,19 @@ export class RegisterDto {
   email: string;
 
   @IsNotEmpty()
-  @ApiProperty({ example: '1234выф', description: 'Пароль' })
+  @MinLength(PASSWORD_MIN_LENGTH)
+  @Matches(/[A-Za-z]/, { message: 'Password must contain a letter' })
+  @Matches(/\d/, { message: 'Password must contain a digit' })
+  @ApiProperty({ example: 'abc*1234', description: 'Пароль' })
   password: string;
 
-  @IsOptional()
-  @IsArray()
-  @ArrayNotEmpty()
-  @ApiProperty({ example: '[1]', description: 'Идентификаторы ролей 1 - admin, 2 - user' })
-  roles?: number[];
+  @IsUUID()
+  @ApiProperty({ description: 'id выданной капчи' })
+  captchaId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(16)
+  @ApiProperty({ example: 'A7K2P', description: 'ответ на капчу' })
+  captcha: string;
 }

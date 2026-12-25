@@ -1,8 +1,7 @@
 import { redirectToAuth } from '~/composables/useApi';
-import { StatusCodes } from 'http-status-codes';
 
 /**
- * Редирект на /auth при заходе в admin без токена (в т.ч. после 401).
+ * Редирект на /auth при заходе в admin без токена.
  */
 export default defineNuxtRouteMiddleware(async () => {
   const auth = useAuthModule();
@@ -10,11 +9,27 @@ export default defineNuxtRouteMiddleware(async () => {
     try {
       await refreshToken();
     } catch (error: unknown) {
-      const status = (error as { statusCode?: number })?.statusCode;
-      if (status === StatusCodes.UNAUTHORIZED) {
-        return redirectToAuth();
-      }
       logError('AUTH_MIDDLEWARE', 'REFRESH', error);
+      return redirectToAuth();
     }
+  }
+
+  if (!auth.accessToken?.value) {
+    return redirectToAuth();
+  }
+
+  try {
+    const user = await useApi.get<{ email?: string; roles?: string[] }>(
+      '/auth/user/',
+      {},
+      {},
+      { auth: true }
+    );
+    if (!user.roles?.includes('admin')) {
+      return navigateTo('/', { replace: true });
+    }
+  } catch (error: unknown) {
+    logError('AUTH_MIDDLEWARE', 'USER', error);
+    return redirectToAuth();
   }
 });

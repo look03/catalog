@@ -11,6 +11,7 @@ export interface ResponseCreateUser {
 
 export interface UserInfo {
   email: string;
+  roles?: string[];
 }
 
 export type UserByEmail = ResponseCreateUser & {
@@ -40,6 +41,7 @@ export interface JwtPayload {
   email?: string;
   jti?: string;
   sid?: string;
+  type?: 'access' | 'refresh';
   iat?: number;
   exp?: number;
 }

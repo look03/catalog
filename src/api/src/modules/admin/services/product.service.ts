@@ -11,6 +11,9 @@ import { FileStorageService } from '../../common/services/file-storage.service';
 import * as path from 'path';
 import { UpdateImage } from '../types/product.types';
 import { getDetailsErrorUtil } from '../../../common/utils/error.utils';
+import { resolveInsideRoot } from '../../../common/utils/safe-path.util';
+import { randomUUID } from 'crypto';
+import { ALLOWED_IMAGE_EXTENSIONS } from '../../../common/constants/security.constants';
 
 @Injectable()
 export class ProductService {
@@ -89,15 +92,19 @@ export class ProductService {
 
       const relativeTargetDir = this.getRelativeTargetDir(product.id);
       const images = files.map((file) => {
-        const fullPath = path.join(relativeTargetDir, file.originalname);
+        const safeName = this.buildSafeImageName(file);
+        const fullPath = resolveInsideRoot(
+          this.fileStorageService.getUploadRoot(),
+          path.join(relativeTargetDir, safeName),
+        );
         return {
           entity: manager.create(ProductImage, {
             product,
-            filename: file.originalname,
+            filename: safeName,
             path: fullPath,
           }),
           destPath: fullPath,
-          name: file.originalname,
+          name: safeName,
           tmpPath: file.path,
         };
       });
@@ -164,15 +171,19 @@ export class ProductService {
   ): Promise<UpdateImage> {
     const relativeTargetDir = this.getRelativeTargetDir(product.id);
     const images = files.map((file) => {
-      const fullPath = path.join(relativeTargetDir, file.originalname);
+      const safeName = this.buildSafeImageName(file);
+      const fullPath = resolveInsideRoot(
+        this.fileStorageService.getUploadRoot(),
+        path.join(relativeTargetDir, safeName),
+      );
       return {
         entity: manager.create(ProductImage, {
           product,
-          filename: file.originalname,
+          filename: safeName,
           path: fullPath,
         }),
         destPath: fullPath,
-        name: file.originalname,
+        name: safeName,
         tmpPath: file.path,
       };
     });
@@ -199,6 +210,24 @@ export class ProductService {
    * @param manager — менеджер транзакции (опционально)
    * @returns массив связей ProductSection
    */
+  /**
+   * Собирает безопасное имя файла: UUID и расширение из белого списка.
+   * @param file — загруженный файл
+   * @returns безопасное имя файла
+   */
+  private buildSafeImageName(file: Express.Multer.File): string {
+    const extension = path.extname(file.filename || file.originalname || '').toLowerCase();
+    const safeExtension = ALLOWED_IMAGE_EXTENSIONS.includes(
+      extension as (typeof ALLOWED_IMAGE_EXTENSIONS)[number],
+    )
+      ? extension === '.jpeg'
+        ? '.jpg'
+        : extension
+      : '.jpg';
+
+    return `${randomUUID()}${safeExtension}`;
+  }
+
   async getSections(
     sectionIds: number[],
     product: Product,

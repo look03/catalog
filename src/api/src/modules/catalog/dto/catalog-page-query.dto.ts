@@ -5,6 +5,7 @@ import {
   IsOptional,
   IsString,
   Min,
+  Max,
   IsNotEmpty,
   IsBoolean,
   IsObject,
@@ -34,6 +35,7 @@ export class CatalogPageQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(100)
   @ApiProperty({ example: '24', description: 'limit' })
   limit?: number = 24;
 

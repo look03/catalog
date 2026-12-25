@@ -60,6 +60,8 @@ import { GetUserDataQuery } from './queries/impl/get-user-data.query';
 import { GetSectionByIdQuery } from './queries/impl/get-section-by-id.query';
 import { GetProductByIdQuery } from './queries/impl/get-product-by-id.query';
 import type { EditProduct } from './types/product.types';
+import { ImageSanitizerService } from '../common/services/image-sanitizer.service';
+import { CSV_MAX_BYTES } from '../../common/constants/security.constants';
 
 @Roles('admin')
 @UseGuards(DecryptJwtGuard, JwtGuard, RolesGuard)
@@ -73,6 +75,7 @@ export class AdminController {
     private readonly importProgressService: ImportProgressService,
     @InjectRepository(Section)
     private readonly sectionRepo: Repository<Section>,
+    private readonly imageSanitizerService: ImageSanitizerService,
   ) {}
 
   /**
@@ -208,6 +211,7 @@ export class AdminController {
     @UploadedFiles() images: Express.Multer.File[],
     @Query() query: BasePaginationFilterDto,
   ): Promise<Products> {
+    const safeImages = await this.imageSanitizerService.sanitizeUploadedImages(images);
     await this.commandBus.execute(
       new CreateProductCommand(
         dto.title,
@@ -216,7 +220,7 @@ export class AdminController {
         dto.color,
         dto.preview_text,
         dto.brand_id,
-        images,
+        safeImages,
       ),
     );
 
@@ -241,6 +245,7 @@ export class AdminController {
     @UploadedFiles() images: Express.Multer.File[],
     @Query() query: BasePaginationFilterDto,
   ): Promise<Products> {
+    const safeImages = await this.imageSanitizerService.sanitizeUploadedImages(images);
     await this.commandBus.execute(
       new UpdateProductCommand(
         id,
@@ -251,7 +256,7 @@ export class AdminController {
         dto.color,
         dto.preview_text,
         dto.brand_id,
-        images,
+        safeImages,
         dto.image_ids_to_remove,
       ),
     );
@@ -358,7 +363,15 @@ export class AdminController {
   @ApiOperation({ summary: 'Загрузить контент из CSV' })
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: 2 * 1024 * 1024 },
+      limits: { fileSize: CSV_MAX_BYTES },
+      fileFilter: (_req, file, callback) => {
+        const filename = file.originalname?.toLowerCase() ?? '';
+        if (!filename.endsWith('.csv')) {
+          callback(new BadRequestException('Only CSV files are allowed'), false);
+          return;
+        }
+        callback(null, true);
+      },
     }),
   )
   async importCsv(@UploadedFile() file?: Express.Multer.File): Promise<CsvImportResult> {

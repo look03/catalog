@@ -4,6 +4,7 @@ import * as fs from 'fs/promises';
 import * as path from 'path';
 import { UpdateFiles } from '../../../types/global.catalog';
 import { getDetailsErrorUtil } from '../../../common/utils/error.utils';
+import { resolveInsideRoot } from '../../../common/utils/safe-path.util';
 
 @Injectable()
 export class FileStorageService {
@@ -60,11 +61,12 @@ export class FileStorageService {
         await this.clearDirectory(oldFileDir);
       }
 
-      const targetDir = path.dirname(files[0].destPath);
+      const targetDir = resolveInsideRoot(this.uploadRoot, path.dirname(files[0].destPath));
       const tmpDir = path.dirname(files[0].tmpPath);
       await fs.mkdir(targetDir, { recursive: true });
       for (const file of files) {
-        await fs.rename(file.tmpPath, file.destPath);
+        const destPath = resolveInsideRoot(this.uploadRoot, file.destPath);
+        await fs.rename(file.tmpPath, destPath);
       }
 
       await this.clearDirWithFiles(tmpDir);

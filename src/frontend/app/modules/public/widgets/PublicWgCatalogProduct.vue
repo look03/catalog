@@ -55,8 +55,9 @@ const props = defineProps<{
 }>();
 
 const brandName = computed(() => props.product.brand?.name || '');
+const HEX_COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/;
 const productColorStyle = computed(() => ({
-  background: props.product.color
+  background: HEX_COLOR_PATTERN.test(props.product.color || '') ? props.product.color : undefined
 }));
 </script>
 

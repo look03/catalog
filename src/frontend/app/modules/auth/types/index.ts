@@ -10,5 +10,5 @@ export type LoginResponse = {
 };
 
 export type RegisterResponse = {
-  userId: string;
+  accepted?: boolean;
 };

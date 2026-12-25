@@ -1,6 +1,7 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { Observable, map } from 'rxjs';
 import { Response } from 'express';
+import { SESSION_TTL_MS } from '../../common/constants/security.constants';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -30,7 +31,7 @@ export class TransformInterceptor implements NestInterceptor<unknown, ApiRespons
             httpOnly: true,
             secure: true,
             sameSite: 'lax',
-            maxAge: 7 * 24 * 60 * 60 * 1000,
+            maxAge: SESSION_TTL_MS,
             path: '/',
           });
 

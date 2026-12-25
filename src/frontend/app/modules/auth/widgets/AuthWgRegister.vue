@@ -27,7 +27,19 @@
         @update:model-value="onConfirmUpdate"
       />
       <PublicButton class="wg-register__submit" type="submit">{{ $t('register.toRegister') }}</PublicButton>
+      <p v-if="formError" class="wg-register__error" role="alert">{{ formError }}</p>
+      <p v-if="registerAccepted" class="wg-register__accepted">{{ $t('auth.registerAccepted') }}</p>
     </form>
+    <AuthCaptcha
+      ref="captchaRef"
+      :open="captchaOpen"
+      :error="captchaError"
+      :confirm-label="$t('register.toRegister')"
+      :submitting="submitting"
+      @close="closeCaptcha"
+      @clear-error="clearCaptchaError"
+      @confirm="submitRegister"
+    />
   </div>
 </template>
 
@@ -49,11 +61,24 @@ const registerEmail = ref('');
 const registerPassword = ref('');
 const registerPasswordConfirm = ref('');
 const submitted = ref(false);
+const registerAccepted = ref(false);
+const captchaOpen = ref(false);
+const submitting = ref(false);
+const captchaRef = ref<{ refresh: () => Promise<void> } | null>(null);
+
+const captchaError = computed(() =>
+  storeRegisterError?.value === 'auth.captchaInvalid' ? t('auth.captchaInvalid') : undefined
+);
+
+const formError = computed(() => {
+  const code = storeRegisterError?.value;
+  if (!code || code === 'auth.captchaInvalid') {
+    return undefined;
+  }
+  return t(code);
+});
 
 const emailError = computed(() => {
-  if (storeRegisterError?.value === 'auth.emailExists') {
-    return t('auth.emailExists');
-  }
   if (!submitted.value) {
     return undefined;
   }
@@ -116,6 +141,17 @@ const onConfirmUpdate = (value: string) => {
   authStore.clearRegisterError();
 };
 
+const clearCaptchaError = () => {
+  if (authStore.registerError === 'auth.captchaInvalid') {
+    authStore.clearRegisterError();
+  }
+};
+
+const closeCaptcha = () => {
+  captchaOpen.value = false;
+  clearCaptchaError();
+};
+
 const validate = (): boolean => {
   const trimmed = registerEmail.value.trim();
   const emailValid = !!trimmed && EMAIL_REGEX.test(trimmed);
@@ -128,11 +164,32 @@ const validate = (): boolean => {
   return emailValid && passwordValid && confirmValid;
 };
 
-const handleRegister = async () => {
+const handleRegister = () => {
   submitted.value = true;
-  if (!validate()) return;
+  registerAccepted.value = false;
+  if (!validate()) {
+    return;
+  }
+  captchaOpen.value = true;
+};
 
-  await register(registerEmail.value.trim(), registerPassword.value);
+const submitRegister = async (payload: { captchaId: string; answer: string }) => {
+  submitting.value = true;
+  try {
+    registerAccepted.value = await register(
+      registerEmail.value.trim(),
+      registerPassword.value,
+      payload.captchaId,
+      payload.answer
+    );
+    if (authStore.registerError === 'auth.captchaInvalid') {
+      await captchaRef.value?.refresh();
+      return;
+    }
+    captchaOpen.value = false;
+  } finally {
+    submitting.value = false;
+  }
 };
 </script>
 
@@ -146,5 +203,20 @@ const handleRegister = async () => {
 .wg-register__submit {
   width: 100%;
   margin-top: 8px;
+}
+
+.wg-register__error,
+.wg-register__accepted {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.wg-register__error {
+  color: $store-accent;
+}
+
+.wg-register__accepted {
+  color: $store-muted;
 }
 </style>

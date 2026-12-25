@@ -32,6 +32,7 @@ export class RefreshHandler implements ICommandHandler<RefreshCommand> {
         sub: payload.sub,
         roles: payload.roles,
         sid: command.sessionId,
+        type: 'access',
       },
       {
         expiresIn: JWT.ACCESS_TOKEN_EXPIRES_IN,

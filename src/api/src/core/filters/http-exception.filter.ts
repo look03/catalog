@@ -13,6 +13,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();
+    const isProduction = process.env.NODE_ENV === 'production';
 
     const status =
       exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
@@ -28,7 +29,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     const errorRespObj = errorResponse as ErrorResponse;
 
-    const message =
+    const rawMessage =
       typeof errorResponse === 'string' ? errorResponse : (errorRespObj.message ?? 'Error');
 
     const details =
@@ -36,16 +37,26 @@ export class HttpExceptionFilter implements ExceptionFilter {
         ? errorRespObj.details
         : null;
 
-    const errorData = {
+    errorLogger.error({
       success: false,
-      message,
+      message: rawMessage,
       details,
       timestamp: new Date().toISOString(),
       path: request.url,
-    };
+      status,
+    });
 
-    errorLogger.error({ ...errorData, status });
+    const clientMessage =
+      isProduction && status >= HttpStatus.INTERNAL_SERVER_ERROR
+        ? 'Internal Server Error'
+        : rawMessage;
 
-    response.status(status).json(errorData);
+    response.status(status).json({
+      success: false,
+      message: clientMessage,
+      details: isProduction ? null : details,
+      timestamp: new Date().toISOString(),
+      path: request.url,
+    });
   }
 }

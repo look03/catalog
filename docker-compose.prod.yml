@@ -1,0 +1,32 @@
+services:
+  postgres:
+    ports: !reset []
+    command:
+      - "postgres"
+      - "-c"
+      - "log_statement=none"
+      - "-c"
+      - "log_min_messages=warning"
+
+  api:
+    build:
+      context: ./src/api
+      dockerfile: Dockerfile
+      target: production
+    volumes: !reset []
+    ports: !reset []
+    environment:
+      NODE_ENV: production
+
+  nginx:
+    ports: !override
+      - "80:80"
+
+  kibana:
+    ports: !reset []
+
+  elasticsearch:
+    ports: !reset []
+
+  redis:
+    ports: !reset []

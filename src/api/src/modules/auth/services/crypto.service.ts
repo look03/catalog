@@ -5,7 +5,6 @@ const ALGORITHM = 'aes-256-gcm';
 const IV_LENGTH = 12;
 const TAG_LENGTH = 16;
 const KEY_LENGTH = 32;
-const SALT = 'salt';
 
 @Injectable()
 export class CryptoService {
@@ -13,7 +12,15 @@ export class CryptoService {
   private readonly ivLength = IV_LENGTH;
   private readonly tagLength = TAG_LENGTH;
   private readonly keyLength = KEY_LENGTH;
-  private readonly salt = SALT;
+  private readonly salt: string;
+
+  constructor() {
+    const salt = process.env.CRYPTO_SALT;
+    if (!salt) {
+      throw new Error('CRYPTO_SALT is not defined');
+    }
+    this.salt = salt;
+  }
 
   /**
    * Формирует ключ шифрования из CRYPTO_PASS и соли (scrypt).

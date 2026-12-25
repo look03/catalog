@@ -6,7 +6,7 @@ help: ## Show this help
 	    	make up"
 # --- [ Init ] --------------------------------------------------------------------------------------------------
 
-init: init-folders install-modules-api build up ## Инициализация проекта
+init: check-env init-folders install-modules-api build up ## Инициализация проекта
 
 init-folders:
 	sudo chown -R $(USER):$(USER) ../catalog \
@@ -21,10 +21,13 @@ build-front: ## build front scripts from source
 install-modules-api: ## webserver install modules
 	@cd ./src/api && npm i --no-package-lock
 
-build: ## Сборка docker контейнеров приложения
+check-env: ## Проверка обязательных переменных .env
+	@sh ./scripts/check-env.sh
+
+build: check-env ## Сборка docker контейнеров приложения
 	@docker compose build
 
-up: ## Сборка и поднятие docker контейнеров при помощи docker-compose
+up: check-env ## Сборка и поднятие docker контейнеров при помощи docker-compose
 	@docker compose -f docker-compose.yml up -d --remove-orphans
 
 down: ## Удаление docker контейнеров

@@ -16,6 +16,7 @@ export interface ApiResponse<T> {
 
 export type User = {
   email?: string;
+  roles?: string[];
 };
 
 export type TabItemBase = {

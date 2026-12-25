@@ -166,7 +166,7 @@ export class RefreshTokenService {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
 
-    if (payload.jti !== session.jti) {
+    if (payload.type !== 'refresh' || payload.jti !== session.jti) {
       await this.revokeSession(sessionId, 'jti_mismatch');
       throw new UnauthorizedException('Invalid refresh token');
     }

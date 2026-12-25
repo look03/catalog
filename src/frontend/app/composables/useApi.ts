@@ -91,7 +91,11 @@ const handleApiError = async <T>(
     });
   }
 
-  if (status !== StatusCodes.NOT_FOUND && status !== StatusCodes.CONFLICT) {
+  if (
+    status !== StatusCodes.NOT_FOUND &&
+    status !== StatusCodes.CONFLICT &&
+    status !== StatusCodes.BAD_REQUEST
+  ) {
     useAppStore().setToastError('auth.serverError');
   }
 
@@ -139,7 +143,9 @@ const request = async <T>(
       if (
         status !== StatusCodes.NOT_FOUND &&
         status !== StatusCodes.CONFLICT &&
-        status !== StatusCodes.UNAUTHORIZED
+        status !== StatusCodes.UNAUTHORIZED &&
+        status !== StatusCodes.BAD_REQUEST &&
+        status !== StatusCodes.TOO_MANY_REQUESTS
       ) {
         useAppStore().setToastError('auth.serverError');
       }
